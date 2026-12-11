@@ -11,14 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
+        Schema::create('user', function (Blueprint $t) {
+            $t->id('id_user');
+            $t->foreignId('id_toko')->nullable()->constrained('toko','id_toko')->restrictOnDelete();
+            $t->string('nama', 100);
+            $t->string('username', 50)->unique();
+            $t->string('password');
+            $t->enum('role', ['admin','kasir']);
+            $t->enum('status', ['aktif','nonaktif'])->default('aktif');
+            $t->timestamp('last_login_at')->nullable();
+            $t->rememberToken();
+            $t->timestamps();
         });
     }
 
@@ -27,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
+        Schema::dropIfExists('user');
     }
 };
