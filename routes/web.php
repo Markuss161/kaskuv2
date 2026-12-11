@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Admin\KategoriController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -12,9 +13,11 @@ Route::middleware('auth')->group(function () {
 
     // Khusus admin
     Route::middleware('role:admin')->group(function () {
-        Route::get('/', fn () => view('dashboard'))->name('dashboard');
-        // modul admin berikutnya (produk, pembelian, laporan, dst) masuk ke sini
-    });
+    Route::get('/', fn () => view('dashboard'))->name('dashboard');
+
+    Route::resource('kategori', KategoriController::class)
+        ->only(['index', 'store', 'update', 'destroy']);
+});
 
     // Admin dan kasir
     Route::middleware('role:admin,kasir')->group(function () {
