@@ -3,6 +3,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\PembelianController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -25,6 +26,9 @@ Route::middleware('auth')->group(function () {
     ->name('produk.status');
 
     Route::resource('supplier', SupplierController::class)->except(['show']);
+
+    Route::resource('pembelian', PembelianController::class)
+    ->only(['index', 'create', 'store', 'show']);
 });
 
     // Admin dan kasir
