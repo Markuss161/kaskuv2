@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh Frame dan Form dalam HTML</title>
+<style>
+  :root {
+    --bg: #D7D7D7;
+    --surface: #F4F4F4;
+    --text: #f10000;
+    --muted: #5b6475;
+    --line: #7E8274;
+    --accent: #6A6957;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header, main { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 32px; }
+  h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  h2 { margin-top: 0; font-size: 1.25rem; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  code { background: #eef1f5; padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  nav.tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  nav.tabs a {
+    padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px;
+    text-decoration: none; color: var(--text); background: var(--bg);
+  }
+  nav.tabs a:hover, nav.tabs a:focus-visible { border-color: var(--accent); color: var(--accent); }
+  iframe { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 14px; padding: 10px 14px; }
+  legend { padding: 0 6px; color: var(--muted); }
+  label { display: block; margin-bottom: 4px; font-weight: 600; }
+  .field { margin-bottom: 14px; }
+  .inline label { display: inline; font-weight: 400; margin-right: 14px; }
+  input[type=text], input[type=email], input[type=password], input[type=date],
+  input[type=number], select, textarea {
+    width: 100%; padding: 8px 10px; font: inherit;
+    border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--text);
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  button {
+    font: inherit; padding: 9px 18px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .actions { display: flex; gap: 10px; }
+  .note { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Contoh Frame dan Form dalam HTML</h1>
+  <p class="sub">Satu file yang memperlihatkan cara memakai <code>&lt;iframe&gt;</code> dan <code>&lt;form&gt;</code>, lalu menggabungkan keduanya.</p>
+</header>
+
+<main>
+
+  <!-- ===================== 1. FRAME ===================== -->
+  <section id="frame">
+    <h2>1. Frame dengan &lt;iframe&gt;</h2>
+    <p>
+      <code>&lt;iframe&gt;</code> menampilkan halaman lain di dalam halaman ini.
+      Tag lama <code>&lt;frame&gt;</code> dan <code>&lt;frameset&gt;</code> sudah tidak dipakai di HTML5, jadi gunakan <code>iframe</code>.
+    </p>
+
+    <!-- Tautan yang membuka halaman di dalam iframe lewat atribut target -->
+    <nav class="tabs" aria-label="Pilih halaman frame">
+      <a href="#frame" onclick="bukaHalaman('beranda'); return false;">Beranda</a>
+      <a href="#frame" onclick="bukaHalaman('tentang'); return false;">Tentang</a>
+      <a href="#frame" onclick="bukaHalaman('kontak'); return false;">Kontak</a>
+    </nav>
+
+    <iframe
+      id="kerangka"
+      name="kerangka"
+      title="Contoh isi frame"
+      height="160"
+      srcdoc="<body style='font-family:sans-serif;padding:12px'><h3>Beranda</h3><p>Ini isi iframe. Klik tab di atas untuk mengganti halamannya.</p></body>">
+    </iframe>
+
+    <p class="note">
+      Contoh ini memakai <code>srcdoc</code> supaya file bisa berjalan sendiri tanpa internet.
+      Untuk memuat halaman lain, cukup tulis <code>&lt;iframe src="halaman.html"&gt;&lt;/iframe&gt;</code>.
+      Banyak situs besar menolak ditampilkan dalam iframe, jadi alamat luar belum tentu tampil.
+    </p>
+  </section>
+
+  <!-- ===================== 2. FORM ===================== -->
+  <section id="form">
+    <h2>2. Form dan gabungannya dengan frame</h2>
+    <p>
+      <code>&lt;form&gt;</code> mengumpulkan data dari pengguna. Pada contoh ini, hasil isian
+      ditampilkan di dalam iframe di sebelah kanan.
+    </p>
+
+    <div class="grid">
+      <form id="formPendaftaran" action="#" method="post" novalidate>
+
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input type="text" id="nama" name="nama" placeholder="Contoh: Budi Santoso" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="budi@contoh.com" required>
+        </div>
+
+        <div class="field">
+          <label for="sandi">Kata sandi</label>
+          <input type="password" id="sandi" name="sandi" minlength="6" required>
+        </div>
+
+        <div class="field">
+          <label for="lahir">Tanggal lahir</label>
+          <input type="date" id="lahir" name="lahir">
+        </div>
+
+        <fieldset class="inline">
+          <legend>Jenis kelamin</legend>
+          <input type="radio" id="pria" name="gender" value="Laki-laki" checked>
+          <label for="pria">Laki-laki</label>
+          <input type="radio" id="wanita" name="gender" value="Perempuan">
+          <label for="wanita">Perempuan</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="kota">Kota</label>
+          <select id="kota" name="kota">
+            <option value="Pekanbaru">Pekanbaru</option>
+            <option value="Jakarta">Jakarta</option>
+            <option value="Medan">Medan</option>
+            <option value="Surabaya">Surabaya</option>
+          </select>
+        </div>
+
+        <fieldset class="inline">
+          <legend>Hobi</legend>
+          <input type="checkbox" id="h1" name="hobi" value="Membaca">
+          <label for="h1">Membaca</label>
+          <input type="checkbox" id="h2" name="hobi" value="Olahraga">
+          <label for="h2">Olahraga</label>
+          <input type="checkbox" id="h3" name="hobi" value="Musik">
+          <label for="h3">Musik</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="pesan">Pesan</label>
+          <textarea id="pesan" name="pesan" rows="3" placeholder="Tulis pesan Anda"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Kirim</button>
+          <button type="reset">Kosongkan</button>
+        </div>
+      </form>
+
+      <div>
+        <label for="hasil" style="margin-bottom:8px">Hasil tampil di sini (iframe)</label>
+        <iframe
+          id="hasil"
+          name="hasil"
+          title="Hasil isian form"
+          height="460"
+          srcdoc="<body style='font-family:sans-serif;padding:12px;color:#5b6475'>Belum ada data. Isi form lalu klik Kirim.</body>">
+        </iframe>
+      </div>
+    </div>
+
+    <p class="note">
+      Pada form sungguhan, atribut <code>action</code> berisi alamat skrip di server (misalnya <code>proses.php</code>)
+      dan <code>target="hasil"</code> akan menampilkan jawaban server di iframe bernama <code>hasil</code>.
+      Di sini JavaScript dipakai sebagai pengganti server agar file bisa dicoba langsung.
+    </p>
+  </section>
+
+</main>
+
+<script>
+  // ---- Bagian 1: mengganti isi iframe lewat tautan ----
+  const halaman = {
+    beranda: "<h3>Beranda</h3><p>Ini isi iframe. Klik tab di atas untuk mengganti halamannya.</p>",
+    tentang: "<h3>Tentang</h3><p>Halaman ini hanya contoh untuk belajar iframe.</p>",
+    kontak:  "<h3>Kontak</h3><p>Email: contoh@email.com</p>"
+  };
+
+  function bukaHalaman(nama) {
+    document.getElementById("kerangka").srcdoc =
+      "<body style='font-family:sans-serif;padding:12px'>" + halaman[nama] + "</body>";
+  }
+
+  // ---- Bagian 2: memproses form dan menampilkan hasilnya di iframe ----
+  function aman(teks) {
+    const el = document.createElement("div");
+    el.textContent = teks;
+    return el.innerHTML;
+  }
+
+  document.getElementById("formPendaftaran").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const form = e.target;
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const data = new FormData(form);
+    const hobi = data.getAll("hobi").join(", ") || "-";
+
+    const html =
+      "<body style='font-family:sans-serif;padding:12px;line-height:1.6'>" +
+      "<h3 style='margin-top:0'>Data diterima</h3>" +
+      "<table cellpadding='6'>" +
+      "<tr><td><b>Nama</b></td><td>" + aman(data.get("nama")) + "</td></tr>" +
+      "<tr><td><b>Email</b></td><td>" + aman(data.get("email")) + "</td></tr>" +
+      "<tr><td><b>Sandi</b></td><td>" + "*".repeat(data.get("sandi").length) + "</td></tr>" +
+      "<tr><td><b>Tanggal lahir</b></td><td>" + (aman(data.get("lahir")) || "-") + "</td></tr>" +
+      "<tr><td><b>Jenis kelamin</b></td><td>" + aman(data.get("gender")) + "</td></tr>" +
+      "<tr><td><b>Kota</b></td><td>" + aman(data.get("kota")) + "</td></tr>" +
+      "<tr><td><b>Hobi</b></td><td>" + aman(hobi) + "</td></tr>" +
+      "<tr><td><b>Pesan</b></td><td>" + (aman(data.get("pesan")) || "-") + "</td></tr>" +
+      "</table></body>";
+
+    document.getElementById("hasil").srcdoc = html;
+  });
+
+  document.getElementById("formPendaftaran").addEventListener("reset", function () {
+    document.getElementById("hasil").srcdoc =
+      "<body style='font-family:sans-serif;padding:12px;color:#5b6475'>Belum ada data. Isi form lalu klik Kirim.</body>";
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiga Frame v4</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  iframe { position: fixed; border: 0; margin: 0; padding: 0; }
+
+  /* Kiri: vertikal penuh, 50% layar */
+  .kiri  { left: 0;   top: 0;   width: 50%; height: 100%; background: #1A2B3C; }
+  /* Kanan atas: 25% layar */
+  .atas  { left: 50%; top: 0;   width: 50%; height: 50%;  background: #D7D7D7; }
+  /* Kanan bawah: 25% layar */
+  .bawah { left: 50%; top: 50%; width: 50%; height: 50%;  background: #6A6957; }
+</style>
+</head>
+<body>
+  <iframe class="kiri"  title="Frame kiri"
+    srcdoc="<p style='font-family:sans-serif;color:#fff;padding:16px'>Frame kiri (50%) - #1A2B3C</p>"></iframe>
+
+  <iframe class="atas"  title="Frame kanan atas"
+    srcdoc="<p style='font-family:sans-serif;color:#000;padding:16px'>Frame kanan atas (25%) - #D7D7D7</p>"></iframe>
+
+  <iframe class="bawah" title="Frame kanan bawah"
+    srcdoc="<p style='font-family:sans-serif;color:#fff;padding:16px'>Frame kanan bawah (25%) - #6A6957</p>"></iframe>
+</body>
+</html>

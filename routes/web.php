@@ -1,6 +1,8 @@
 <?php
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\Admin\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -17,6 +19,12 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('kategori', KategoriController::class)
         ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('produk', ProdukController::class)->except(['show', 'destroy']);
+    Route::patch('produk/{produk}/status', [ProdukController::class, 'toggleStatus'])
+    ->name('produk.status');
+
+    Route::resource('supplier', SupplierController::class)->except(['show']);
 });
 
     // Admin dan kasir
