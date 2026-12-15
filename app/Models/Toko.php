@@ -10,8 +10,6 @@ class Toko extends Model
     protected $primaryKey = 'id_toko';
     protected $fillable = ['kode_toko', 'nama_toko', 'alamat', 'telepon', 'status'];
 
-    public function users()
-    {
-        return $this->hasMany(User::class, 'id_toko', 'id_toko');
-    }
+    public function users() { return $this->hasMany(User::class, 'id_toko', 'id_toko'); }
+    public function stok()  { return $this->hasMany(StokToko::class, 'id_toko', 'id_toko'); }
 }

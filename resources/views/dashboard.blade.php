@@ -1,10 +1,50 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><title>Dashboard</title></head>
-<body>
-    <h1>Dashboard</h1>
-    <p>Halo, {{ auth()->user()->nama }} ({{ auth()->user()->role }})</p>
-    <p>Login terakhir: {{ auth()->user()->last_login_at }}</p>
-    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
-</body>
-</html>
+@extends('layouts.app')
+@section('title', 'Dashboard')
+@section('content')
+<h1>Dashboard</h1>
+<p>Halo, {{ auth()->user()->nama }}. Login terakhir: {{ auth()->user()->last_login_at ?? '-' }}</p>
+
+@if (auth()->user()->isKasir())
+    <div class="card">Gunakan menu <strong>Penjualan</strong> untuk melayani transaksi.</div>
+@else
+    @if (auth()->user()->isSuperadmin())
+        <form method="GET" class="filter">
+            <select name="toko" onchange="this.form.submit()">
+                <option value="">Semua toko</option>
+                @foreach ($tokoList as $t)
+                    <option value="{{ $t->id_toko }}" @selected((string) $tokoId === (string) $t->id_toko)>{{ $t->nama_toko }}</option>
+                @endforeach
+            </select>
+        </form>
+
+        <div class="cards">
+            <div class="card"><div>Toko aktif</div><div class="angka">{{ $jumlahToko }}</div></div>
+            <div class="card"><div>Admin aktif</div><div class="angka">{{ $jumlahAdmin }}</div></div>
+            <div class="card"><div>Produk aktif</div><div class="angka">{{ $jumlahProduk }}</div></div>
+            <div class="card"><div>Stok menipis</div><div class="angka">{{ $stokMenipis->count() }}</div></div>
+        </div>
+    @else
+        <div class="cards">
+            <div class="card"><div>Stok menipis</div><div class="angka">{{ $stokMenipis->count() }}</div></div>
+        </div>
+    @endif
+
+    <h2>Produk dengan stok di bawah minimum</h2>
+    <table>
+        <thead><tr><th>Toko</th><th>Kode</th><th>Produk</th><th>Stok</th><th>Minimum</th></tr></thead>
+        <tbody>
+        @forelse ($stokMenipis as $s)
+            <tr>
+                <td>{{ $s->toko->nama_toko }}</td>
+                <td>{{ $s->produk->kode_produk }}</td>
+                <td>{{ $s->produk->nama_produk }}</td>
+                <td>{{ $s->stok }}</td>
+                <td>{{ $s->stok_minimum }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="5">Tidak ada stok yang menipis.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+@endif
+@endsection

@@ -1,9 +1,13 @@
 <?php
-use App\Http\Controllers\Auth\AuthController;
+
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\PembelianController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\SupplierController;
-use App\Http\Controllers\Admin\PembelianController;
+use App\Http\Controllers\Admin\TokoController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -11,25 +15,38 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'scope.toko'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Khusus admin
+    // Super Admin: data master + toko
+    Route::middleware('role:superadmin')->group(function () {
+        Route::resource('toko', TokoController::class)->except(['show', 'destroy']);
+        Route::patch('toko/{toko}/status', [TokoController::class, 'toggleStatus'])->name('toko.status');
+
+        Route::resource('kategori', KategoriController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+
+        Route::resource('produk', ProdukController::class)->except(['index', 'show', 'destroy']);
+        Route::patch('produk/{produk}/status', [ProdukController::class, 'toggleStatus'])->name('produk.status');
+
+        Route::resource('supplier', SupplierController::class)->except(['index', 'show']);
+    });
+
+    // Super Admin (kelola) + Admin (lihat)
+    Route::middleware('role:superadmin,admin')->group(function () {
+        Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
+        Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
+
+        // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.
+        Route::resource('user', UserController::class)->except(['show', 'destroy']);
+    });
+
+    // Admin saja
     Route::middleware('role:admin')->group(function () {
-    Route::get('/', fn () => view('dashboard'))->name('dashboard');
-
-    Route::resource('kategori', KategoriController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
-
-    Route::resource('produk', ProdukController::class)->except(['show', 'destroy']);
-    Route::patch('produk/{produk}/status', [ProdukController::class, 'toggleStatus'])
-    ->name('produk.status');
-
-    Route::resource('supplier', SupplierController::class)->except(['show']);
-
-    Route::resource('pembelian', PembelianController::class)
-    ->only(['index', 'create', 'store', 'show']);
-});
+        Route::resource('pembelian', PembelianController::class)
+            ->only(['index', 'create', 'store', 'show']);
+    });
 
     // Admin dan kasir
     Route::middleware('role:admin,kasir')->group(function () {

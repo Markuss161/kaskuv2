@@ -27,4 +27,7 @@ public function toko()
 {
     return $this->belongsTo('App\\Models\\Toko', 'id_toko', 'id_toko');
 }
+public function isSuperadmin(): bool { return $this->role === 'superadmin'; }
+public function isAdmin(): bool      { return $this->role === 'admin'; }
+public function isKasir(): bool      { return $this->role === 'kasir'; }
 }

@@ -15,10 +15,10 @@ use Illuminate\Validation\Rule;
 
 class PembelianController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
-        $pembelian = Pembelian::with(['toko', 'supplier', 'user'])
-            ->when($request->toko, fn ($q, $v) => $q->where('id_toko', $v))
+        $pembelian = Pembelian::with(['supplier', 'user'])
+            ->where('id_toko', $request->user()->id_toko)          // <- scope toko
             ->when($request->dari, fn ($q, $v) => $q->whereDate('tanggal', '>=', $v))
             ->when($request->sampai, fn ($q, $v) => $q->whereDate('tanggal', '<=', $v))
             ->orderByDesc('tanggal')
@@ -26,15 +26,11 @@ class PembelianController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $toko = Toko::orderBy('nama_toko')->get();
-
-        return view('pembelian.index', compact('pembelian', 'toko'));
+        return view('pembelian.index', compact('pembelian'));
     }
-
-    public function create()
+        public function create(Request $request)
     {
         return view('pembelian.create', [
-            'toko'     => Toko::where('status', 'aktif')->orderBy('nama_toko')->get(),
             'supplier' => Supplier::orderBy('nama_supplier')->get(),
             'produk'   => Produk::where('status', 'aktif')->orderBy('nama_produk')->get(),
         ]);
@@ -42,6 +38,7 @@ class PembelianController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['id_toko' => $request->user()->id_toko]);
         $data = $request->validate([
             'id_toko'     => ['required', Rule::exists('toko', 'id_toko')->where('status', 'aktif')],
             'id_supplier' => ['required', 'exists:supplier,id_supplier'],
@@ -134,8 +131,9 @@ class PembelianController extends Controller
         return $redirect;
     }
 
-    public function show(Pembelian $pembelian)
-    {
+    public function show(Request $request, Pembelian $pembelian)
+{
+    abort_if($pembelian->id_toko !== $request->user()->id_toko, 403);
         $pembelian->load(['toko', 'supplier', 'user', 'detail.produk']);
 
         return view('pembelian.show', compact('pembelian'));

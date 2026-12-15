@@ -1,0 +1,95 @@
+@php
+    $u = auth()->user();
+    $menu = [
+        ['dashboard',       'Dashboard',         ['superadmin', 'admin', 'kasir']],
+        ['penjualan',       'Penjualan',         ['admin', 'kasir']],
+        ['riwayat.index',   'Riwayat Penjualan', ['superadmin', 'admin', 'kasir']],
+        ['toko.index',      'Toko',              ['superadmin']],
+        ['produk.index',    'Produk',            ['superadmin', 'admin']],
+        ['kategori.index',  'Kategori',          ['superadmin']],
+        ['supplier.index',  'Supplier',          ['superadmin', 'admin']],
+        ['stok.index',      'Stok Toko',         ['superadmin', 'admin']],
+        ['pembelian.index', 'Pembelian',         ['admin']],
+        ['mutasi.index',    'Mutasi Stok',       ['superadmin', 'admin']],
+        ['biaya.index',     'Biaya Operasional', ['admin']],
+        ['pegawai.index',   'Pegawai',           ['admin']],
+        ['gaji.index',      'Penggajian',        ['admin']],
+        ['laporan.index',   'Laporan',           ['superadmin', 'admin']],
+        ['user.index',      'User',              ['superadmin', 'admin']],
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Kasku') - Sistem Keuangan Minimarket</title>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;font-family:system-ui,sans-serif;background:#f4f6f8;color:#1f2933}
+        header{background:#1f3a5f;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+        header form{display:inline}
+        header button{background:#fff;color:#1f3a5f;border:0;padding:5px 12px;border-radius:4px;cursor:pointer}
+        .wrap{display:flex;min-height:calc(100vh - 48px)}
+        nav{width:210px;background:#fff;border-right:1px solid #dde3ea;padding:12px 0;flex-shrink:0}
+        nav a{display:block;padding:9px 20px;color:#1f2933;text-decoration:none}
+        nav a:hover{background:#eef2f7}
+        nav a.on{background:#dbe7f5;font-weight:600;border-left:3px solid #1f3a5f}
+        main{flex:1;padding:20px;min-width:0}
+        h1{margin:0 0 14px;font-size:22px}
+        .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .btn,button.btn{background:#1f3a5f;color:#fff;border:0;padding:7px 14px;border-radius:4px;text-decoration:none;cursor:pointer;font-size:14px}
+        .btn.abu{background:#6b7785}
+        table{width:100%;border-collapse:collapse;background:#fff}
+        th,td{padding:9px 10px;border-bottom:1px solid #e5eaf0;text-align:left;vertical-align:top}
+        th{background:#eef2f7;font-size:13px}
+        small{color:#6b7785}
+        .filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+        input,select,textarea{padding:7px;border:1px solid #c5ced8;border-radius:4px;font:inherit}
+        .card{background:#fff;padding:16px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+        .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+        .cards .angka{font-size:26px;font-weight:700}
+        .badge{padding:2px 8px;border-radius:10px;font-size:12px}
+        .badge.aktif{background:#d9f2e3;color:#176b3a}
+        .badge.nonaktif{background:#f8dcdc;color:#9b2226}
+        .aksi{white-space:nowrap}
+        .aksi form{display:inline}
+        .aksi button{background:none;border:0;color:#1f5fa8;cursor:pointer;padding:0;font:inherit}
+        .aksi a{color:#1f5fa8;margin-right:8px}
+        .alert{padding:10px 14px;border-radius:4px;margin-bottom:12px}
+        .alert.ok{background:#d9f2e3;color:#176b3a}
+        .alert.warn{background:#fff3cd;color:#7a5b00}
+        .alert.err{background:#f8dcdc;color:#9b2226}
+        .form-row{margin-bottom:12px}
+        .form-row label{display:block;font-weight:600;margin-bottom:4px}
+        .form-row input,.form-row select,.form-row textarea{width:100%;max-width:420px}
+        @media(max-width:720px){.wrap{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap}}
+    </style>
+</head>
+<body>
+<header>
+    <strong>Sistem Keuangan Minimarket</strong>
+    <div>
+        {{ $u->nama }} ({{ $u->role }})
+        @if (! $u->isSuperadmin()) | {{ $tokoSaya->nama_toko ?? '-' }} @endif
+        &nbsp;
+        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
+    </div>
+</header>
+<div class="wrap">
+    <nav>
+        @foreach ($menu as [$route, $label, $roles])
+            @if (in_array($u->role, $roles, true) && Route::has($route))
+                <a href="{{ route($route) }}"
+                   class="{{ request()->routeIs(\Illuminate\Support\Str::before($route, '.') . '*') ? 'on' : '' }}">{{ $label }}</a>
+            @endif
+        @endforeach
+    </nav>
+    <main>
+        @if (session('sukses'))     <div class="alert ok">{{ session('sukses') }}</div> @endif
+        @if (session('peringatan')) <div class="alert warn">{{ session('peringatan') }}</div> @endif
+        @yield('content')
+    </main>
+</div>
+</body>
+</html>

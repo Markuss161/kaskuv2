@@ -2,33 +2,29 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\Toko;
 use App\Models\User;
+use Illuminate\Database\Seeder;
+
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-      $toko = Toko::create([
-            'kode_toko' => 'TK01',
-            'nama_toko' => 'Minimarket Pusat',
-        ]);
+        $tk1 = Toko::create(['kode_toko' => 'TK01', 'nama_toko' => 'Minimarket Pusat']);
+        $tk2 = Toko::create(['kode_toko' => 'TK02', 'nama_toko' => 'Minimarket Cabang']);
 
-        User::create([
-            
-            'nama' => 'Administrator', 'username' => 'admin',
-            'password' => 'admin12345', 'role' => 'admin',
-        ]);
+        // Password di-hash otomatis oleh cast 'hashed'. Ganti sebelum deploy.
+        User::create(['nama' => 'Pemilik', 'username' => 'owner',
+            'password' => 'owner12345', 'role' => 'superadmin']);
 
-        User::create([
-            'id_toko' => $toko->id_toko,
-            'nama' => 'Kasir Satu', 'username' => 'kasir1',
-            'password' => 'kasir12345', 'role' => 'kasir',
-        ]);
+        User::create(['id_toko' => $tk1->id_toko, 'nama' => 'Admin Pusat', 'username' => 'admin1',
+            'password' => 'admin12345', 'role' => 'admin']);
+        User::create(['id_toko' => $tk2->id_toko, 'nama' => 'Admin Cabang', 'username' => 'admin2',
+            'password' => 'admin12345', 'role' => 'admin']);
+
+        User::create(['id_toko' => $tk1->id_toko, 'nama' => 'Kasir Satu', 'username' => 'kasir1',
+            'password' => 'kasir12345', 'role' => 'kasir']);
+        User::create(['id_toko' => $tk2->id_toko, 'nama' => 'Kasir Dua', 'username' => 'kasir2',
+            'password' => 'kasir12345', 'role' => 'kasir']);
     }
 }

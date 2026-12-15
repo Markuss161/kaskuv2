@@ -14,36 +14,36 @@ class AuthController extends Controller
     }
 
     public function login(Request $request)
-    {
-        $data = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
+{
+    $data = $request->validate([
+        'username' => ['required', 'string'],
+        'password' => ['required', 'string'],
+    ]);
 
-        $ok = Auth::attempt(
-            ['username' => $data['username'], 'password' => $data['password'], 'status' => 'aktif'],
-            $request->boolean('remember')
-        );
+    $ok = Auth::attempt(
+        ['username' => $data['username'], 'password' => $data['password'], 'status' => 'aktif'],
+        $request->boolean('remember')
+    );
 
-        // Kasir ditolak bila tokonya nonaktif
-        if ($ok && Auth::user()->role === 'kasir' && Auth::user()->toko?->status !== 'aktif') {
-            Auth::logout();
-            $ok = false;
-        }
-
-        if (! $ok) {
-            throw ValidationException::withMessages([
-                'username' => 'Username atau password salah.',
-            ]);
-        }
-
-        $request->session()->regenerate();
-        Auth::user()->forceFill(['last_login_at' => now()])->save();
-
-        return Auth::user()->role === 'admin'
-            ? redirect()->intended(route('dashboard'))
-            : redirect()->route('penjualan');
+    // Admin & Kasir ditolak bila tokonya nonaktif (Super Admin tidak terikat toko).
+    if ($ok && ! Auth::user()->isSuperadmin() && Auth::user()->toko?->status !== 'aktif') {
+        Auth::logout();
+        $ok = false;
     }
+
+    if (! $ok) {
+        throw ValidationException::withMessages([
+            'username' => 'Username atau password salah.',
+        ]);
+    }
+
+    $request->session()->regenerate();
+    Auth::user()->forceFill(['last_login_at' => now()])->save();
+
+    return Auth::user()->isKasir()
+        ? redirect()->route('penjualan')
+        : redirect()->intended(route('dashboard'));
+}
 
     public function logout(Request $request)
     {

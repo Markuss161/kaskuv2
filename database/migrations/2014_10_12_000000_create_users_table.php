@@ -17,7 +17,7 @@ return new class extends Migration
             $t->string('nama', 100);
             $t->string('username', 50)->unique();
             $t->string('password');
-            $t->enum('role', ['admin','kasir']);
+            $t->enum('role', ['superadmin', 'admin', 'kasir']);
             $t->enum('status', ['aktif','nonaktif'])->default('aktif');
             $t->timestamp('last_login_at')->nullable();
             $t->rememberToken();
