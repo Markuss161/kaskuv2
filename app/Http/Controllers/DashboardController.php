@@ -6,6 +6,7 @@ use App\Models\Produk;
 use App\Models\StokToko;
 use App\Models\Toko;
 use App\Models\User;
+use App\Models\Penjualan;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
