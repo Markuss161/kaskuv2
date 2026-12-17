@@ -46,6 +46,8 @@
 
         <div id="inputan"></div>
 
+        <div id="peringatan" class="alert err" style="display:none"></div>
+
         <button class="btn" id="simpan" type="submit">Simpan &amp; Cetak Struk</button>
         <button class="btn abu" id="kosongkan" type="button">Kosongkan</button>
     </form>
@@ -69,9 +71,37 @@
         { ...p, id_produk: +p.id_produk, harga_jual: +p.harga_jual, stok: +p.stok, jumlah: +p.jumlah }));
 
     function hitung() {
-        let sub = 0;
-        keranjang.forEach(i => sub += i.harga_jual * i.jumlah);
+   let sudahCoba = false;      // true setelah kasir pernah menekan Simpan
 
+function subtotal() {
+    let s = 0;
+    keranjang.forEach(i => s += i.harga_jual * i.jumlah);
+    return s;
+}
+
+// Mengembalikan teks masalah, atau '' bila transaksi siap disimpan.
+function periksa() {
+    const sub    = subtotal();
+    const diskon = parseFloat($('diskon').value) || 0;
+    const bayar  = parseFloat($('bayar').value)  || 0;
+    const total  = Math.max(sub - diskon, 0);
+
+    if (!keranjang.size) return 'Keranjang masih kosong.';
+    if (diskon > sub)    return 'Diskon tidak boleh melebihi total belanja.';
+    if (bayar < total)   return 'Uang bayar kurang Rp ' + fmt.format(total - bayar) + ' dari total.';
+    return '';
+    }
+
+    function tampilkanPeringatan() {
+        const msg = periksa();
+        const el  = $('peringatan');
+        el.textContent   = msg;
+        el.style.display = msg ? 'block' : 'none';
+        return msg;
+    }
+
+    function hitung() {
+        const sub    = subtotal();
         const diskon = parseFloat($('diskon').value) || 0;
         const bayar  = parseFloat($('bayar').value)  || 0;
         const total  = Math.max(sub - diskon, 0);
@@ -81,7 +111,10 @@
         $('total').textContent     = fmt.format(total);
         $('kembalian').textContent = kurang ? 'Kurang ' + fmt.format(total - bayar) : fmt.format(bayar - total);
         $('kembalian').style.color = kurang ? '#9b2226' : '';
-        $('simpan').disabled       = keranjang.size === 0 || kurang || diskon > sub;
+        $('simpan').disabled       = keranjang.size === 0;     // hanya nonaktif bila keranjang kosong
+
+        if (sudahCoba) tampilkanPeringatan();                  // peringatan ikut hilang saat sudah benar
+        }
     }
 
     function render() {
@@ -192,19 +225,25 @@
     });
 
     $('form').addEventListener('submit', e => {
-        if (!keranjang.size) { e.preventDefault(); return; }
+    sudahCoba = true;
 
-        const box = $('inputan');
-        box.innerHTML = '';
-        let n = 0;
-        keranjang.forEach(i => {
-            box.insertAdjacentHTML('beforeend',
-                `<input type="hidden" name="items[${n}][id_produk]" value="${i.id_produk}">` +
-                `<input type="hidden" name="items[${n}][jumlah]" value="${i.jumlah}">`);
-            n++;
-        });
-        $('simpan').disabled = true;          // cegah klik ganda
+    if (tampilkanPeringatan()) {          // ada masalah: batalkan kirim, tampilkan pesan
+        e.preventDefault();
+        $('bayar').focus();
+        return;
+    }
+
+    const box = $('inputan');
+    box.innerHTML = '';
+    let n = 0;
+    keranjang.forEach(i => {
+        box.insertAdjacentHTML('beforeend',
+            `<input type="hidden" name="items[${n}][id_produk]" value="${i.id_produk}">` +
+            `<input type="hidden" name="items[${n}][jumlah]" value="${i.jumlah}">`);
+        n++;
     });
+    $('simpan').disabled = true;          // cegah klik ganda
+});
 
     render();
 })();
