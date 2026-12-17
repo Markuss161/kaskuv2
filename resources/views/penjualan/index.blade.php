@@ -70,26 +70,25 @@
     AWAL.forEach(p => keranjang.set(+p.id_produk,
         { ...p, id_produk: +p.id_produk, harga_jual: +p.harga_jual, stok: +p.stok, jumlah: +p.jumlah }));
 
-    function hitung() {
-   let sudahCoba = false;      // true setelah kasir pernah menekan Simpan
+    let sudahCoba = false;      // true setelah kasir pernah menekan Simpan
 
-function subtotal() {
-    let s = 0;
-    keranjang.forEach(i => s += i.harga_jual * i.jumlah);
-    return s;
-}
+    function subtotalKeranjang() {
+        let s = 0;
+        keranjang.forEach(i => s += i.harga_jual * i.jumlah);
+        return s;
+    }
 
-// Mengembalikan teks masalah, atau '' bila transaksi siap disimpan.
-function periksa() {
-    const sub    = subtotal();
-    const diskon = parseFloat($('diskon').value) || 0;
-    const bayar  = parseFloat($('bayar').value)  || 0;
-    const total  = Math.max(sub - diskon, 0);
+    // Teks masalah, atau '' bila transaksi siap disimpan.
+    function periksa() {
+        const sub    = subtotalKeranjang();
+        const diskon = parseFloat($('diskon').value) || 0;
+        const bayar  = parseFloat($('bayar').value)  || 0;
+        const total  = Math.max(sub - diskon, 0);
 
-    if (!keranjang.size) return 'Keranjang masih kosong.';
-    if (diskon > sub)    return 'Diskon tidak boleh melebihi total belanja.';
-    if (bayar < total)   return 'Uang bayar kurang Rp ' + fmt.format(total - bayar) + ' dari total.';
-    return '';
+        if (!keranjang.size) return 'Keranjang masih kosong.';
+        if (diskon > sub)    return 'Diskon tidak boleh melebihi total belanja.';
+        if (bayar < total)   return 'Uang bayar kurang Rp ' + fmt.format(total - bayar) + ' dari total.';
+        return '';
     }
 
     function tampilkanPeringatan() {
@@ -101,7 +100,7 @@ function periksa() {
     }
 
     function hitung() {
-        const sub    = subtotal();
+        const sub    = subtotalKeranjang();
         const diskon = parseFloat($('diskon').value) || 0;
         const bayar  = parseFloat($('bayar').value)  || 0;
         const total  = Math.max(sub - diskon, 0);
@@ -113,8 +112,7 @@ function periksa() {
         $('kembalian').style.color = kurang ? '#9b2226' : '';
         $('simpan').disabled       = keranjang.size === 0;     // hanya nonaktif bila keranjang kosong
 
-        if (sudahCoba) tampilkanPeringatan();                  // peringatan ikut hilang saat sudah benar
-        }
+        if (sudahCoba) tampilkanPeringatan();                  // peringatan hilang sendiri saat sudah benar
     }
 
     function render() {
@@ -225,25 +223,33 @@ function periksa() {
     });
 
     $('form').addEventListener('submit', e => {
-    sudahCoba = true;
+        try {
+            sudahCoba = true;
 
-    if (tampilkanPeringatan()) {          // ada masalah: batalkan kirim, tampilkan pesan
-        e.preventDefault();
-        $('bayar').focus();
-        return;
-    }
+            // Isi keranjang selalu ikut dikirim.
+            const box = $('inputan');
+            box.innerHTML = '';
+            let n = 0;
+            keranjang.forEach(i => {
+                box.insertAdjacentHTML('beforeend',
+                    `<input type="hidden" name="items[${n}][id_produk]" value="${i.id_produk}">` +
+                    `<input type="hidden" name="items[${n}][jumlah]" value="${i.jumlah}">`);
+                n++;
+            });
 
-    const box = $('inputan');
-    box.innerHTML = '';
-    let n = 0;
-    keranjang.forEach(i => {
-        box.insertAdjacentHTML('beforeend',
-            `<input type="hidden" name="items[${n}][id_produk]" value="${i.id_produk}">` +
-            `<input type="hidden" name="items[${n}][jumlah]" value="${i.jumlah}">`);
-        n++;
+            if (tampilkanPeringatan()) {          // ada masalah: batalkan kirim, tampilkan pesan
+                e.preventDefault();
+                $('bayar').focus();
+                return;
+            }
+
+            $('simpan').disabled = true;          // cegah klik ganda
+        } catch (err) {
+            e.preventDefault();                   // jangan kirim form setengah jadi
+            console.error(err);
+            alert('Terjadi kesalahan di halaman kasir. Muat ulang halaman lalu coba lagi.');
+        }
     });
-    $('simpan').disabled = true;          // cegah klik ganda
-});
 
     render();
 })();
