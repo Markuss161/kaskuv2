@@ -21,11 +21,9 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-            return Auth::guard($guard)->user()->role === 'admin'
-            ? redirect()->route('dashboard')
-            : redirect()->route('penjualan');
+                return redirect()->route('dashboard');
+        }
     }
-}
 
         return $next($request);
     }

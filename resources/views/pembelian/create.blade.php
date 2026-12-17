@@ -21,12 +21,8 @@
         @csrf
 
         <p>Toko tujuan<br>
-           <select name="id_toko">
-               <option value="">-- pilih --</option>
-               @foreach ($toko as $t)
-                   <option value="{{ $t->id_toko }}" @selected(old('id_toko') == $t->id_toko)>{{ $t->nama_toko }}</option>
-               @endforeach
-           </select></p>
+   <strong>{{ $tokoSaya->nama_toko }}</strong>
+   <small>(stok masuk ke toko akun Anda)</small></p>
 
         <p>Supplier<br>
            <select name="id_supplier">

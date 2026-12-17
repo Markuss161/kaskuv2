@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TokoController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\StokTokoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -31,12 +32,16 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
         Route::patch('produk/{produk}/status', [ProdukController::class, 'toggleStatus'])->name('produk.status');
 
         Route::resource('supplier', SupplierController::class)->except(['index', 'show']);
+
+
     });
 
     // Super Admin (kelola) + Admin (lihat)
     Route::middleware('role:superadmin,admin')->group(function () {
         Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
         Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
+        Route::get('stok', [StokTokoController::class, 'index'])->name('stok.index');
+        Route::patch('stok/{produk}/minimum', [StokTokoController::class, 'updateMinimum'])->name('stok.minimum');
 
         // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.
         Route::resource('user', UserController::class)->except(['show', 'destroy']);

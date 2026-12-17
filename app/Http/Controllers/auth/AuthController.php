@@ -40,9 +40,8 @@ class AuthController extends Controller
     $request->session()->regenerate();
     Auth::user()->forceFill(['last_login_at' => now()])->save();
 
-    return Auth::user()->isKasir()
-        ? redirect()->route('penjualan')
-        : redirect()->intended(route('dashboard'));
+    // sebelumnya: admin ? intended(dashboard) : route('penjualan')
+    return redirect()->route('dashboard');
 }
 
     public function logout(Request $request)

@@ -5,7 +5,10 @@
 <p>Halo, {{ auth()->user()->nama }}. Login terakhir: {{ auth()->user()->last_login_at ?? '-' }}</p>
 
 @if (auth()->user()->isKasir())
-    <div class="card">Gunakan menu <strong>Penjualan</strong> untuk melayani transaksi.</div>
+    <div class="card">
+        <p>Gunakan tombol di bawah untuk melayani transaksi.</p>
+        <a class="btn" href="{{ route('penjualan') }}">Mulai Transaksi</a>
+    </div>
 @else
     @if (auth()->user()->isSuperadmin())
         <form method="GET" class="filter">
