@@ -3,8 +3,12 @@
 <head><meta charset="utf-8"><title>Supplier</title></head>
 <body>
     <h1>Supplier</h1>
-    <p><a href="{{ route('dashboard') }}">&laquo; Dashboard</a> |
-       <a href="{{ route('supplier.create') }}">+ Tambah Supplier</a></p>
+
+    <p><a href="{{ route('dashboard') }}">&laquo; Dashboard</a>
+    @if (auth()->user()->isSuperadmin())
+       |<a href="{{ route('supplier.create') }}">+ Tambah Supplier</a>
+    @endif
+    </p>
 
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
     @error('hapus') <p style="color:red">{{ $message }}</p> @enderror
@@ -22,12 +26,16 @@
                 <td>{{ $s->alamat }}</td>
                 <td>{{ $s->telepon }}</td>
                 <td>
+                @if (auth()->user()->isSuperadmin())
                     <a href="{{ route('supplier.edit', $s) }}">Edit</a>
                     <form method="POST" action="{{ route('supplier.destroy', $s) }}" style="display:inline"
-                          onsubmit="return confirm('Hapus supplier ini?')">
-                        @csrf @method('DELETE')
-                        <button type="submit">Hapus</button>
-                    </form>
+                    onsubmit="return confirm('Hapus supplier ini?')">
+                @csrf @method('DELETE')
+                    <button type="submit">Hapus</button>
+                </form>
+                @else
+                -
+                @endif
                 </td>
             </tr>
         @empty

@@ -3,9 +3,12 @@
 <head><meta charset="utf-8"><title>Produk</title></head>
 <body>
     <h1>Produk</h1>
-    <p><a href="{{ route('dashboard') }}">&laquo; Dashboard</a> |
-       <a href="{{ route('kategori.index') }}">Kategori</a> |
-       <a href="{{ route('produk.create') }}">+ Tambah Produk</a></p>
+    <p><a href="{{ route('dashboard') }}">&laquo; Dashboard</a>
+        @if (auth()->user()->isSuperadmin())
+        | <a href="{{ route('kategori.index') }}">Kategori</a>
+        | <a href="{{ route('produk.create') }}">+ Tambah Produk</a>
+        @endif
+    </p>
 
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
 
@@ -37,11 +40,15 @@
                 <td>{{ $p->satuan }}</td>
                 <td>{{ $p->status }}</td>
                 <td>
+                    @if (auth()->user()->isSuperadmin())
                     <a href="{{ route('produk.edit', $p) }}">Edit</a>
                     <form method="POST" action="{{ route('produk.status', $p) }}" style="display:inline">
-                        @csrf @method('PATCH')
-                        <button type="submit">{{ $p->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                @csrf @method('PATCH')
+                    <button type="submit">{{ $p->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                     </form>
+                @else
+                    -
+                @endif
                 </td>
             </tr>
         @empty

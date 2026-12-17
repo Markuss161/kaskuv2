@@ -73,7 +73,7 @@ class UserController extends Controller
         $me = $request->user();
 
         $boleh = in_array($user->role, ['admin', 'kasir'], true)
-            && ($me->isSuperadmin() || ($user->role === 'kasir' && $user->id_toko === $me->id_toko));
+            && ($me->isSuperadmin() || ($user->role === 'kasir' && (int) $user->id_toko === (int) $me->id_toko));
 
         abort_unless($boleh, 403);
     }

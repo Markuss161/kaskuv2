@@ -28,11 +28,13 @@
             <div class="card"><div>Penjualan hari ini</div><div class="angka">Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}</div></div>
             <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
         </div>
-    @else
+        @else
         <div class="cards">
-            <div class="card"><div>Stok menipis</div><div class="angka">{{ $stokMenipis->count() }}</div></div>
+            <div class="card"><div>Penjualan hari ini</div><div class="angka">Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
+            <div class="card"><div>Stok menipis</div><div class="angka">{{ $jumlahMenipis }}</div></div>
         </div>
-    @endif
+        @endif
 
     <h2>Produk dengan stok di bawah minimum</h2>
     <table>

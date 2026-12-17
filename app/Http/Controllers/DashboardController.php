@@ -31,13 +31,12 @@ class DashboardController extends Controller
             $data['jumlahProduk'] = Produk::where('status', 'aktif')->count();
         }
 
-        $data['stokMenipis'] = StokToko::with(['produk', 'toko'])
-            ->where('stok_minimum', '>', 0)
-            ->whereColumn('stok', '<=', 'stok_minimum')
-            ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id))
-            ->orderBy('stok')
-            ->limit(10)
-            ->get();
+        $menipis = StokToko::where('stok_minimum', '>', 0)
+        ->whereColumn('stok', '<=', 'stok_minimum')
+        ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
+
+        $data['jumlahMenipis'] = (clone $menipis)->count();
+        $data['stokMenipis']   = (clone $menipis)->with(['produk', 'toko'])->orderBy('stok')->limit(10)->get();
 
         // TODO setelah modul penjualan jadi: penjualan hari ini, jumlah transaksi,
         $hariIni = Penjualan::whereDate('tanggal', today())

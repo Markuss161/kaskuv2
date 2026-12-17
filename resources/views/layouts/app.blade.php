@@ -64,6 +64,11 @@
         .form-row label{display:block;font-weight:600;margin-bottom:4px}
         .form-row input,.form-row select,.form-row textarea{width:100%;max-width:420px}
         @media(max-width:720px){.wrap{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap}}
+
+        .pagination{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:0}
+        .pagination a,.pagination span{display:block;padding:5px 11px;border:1px solid #c5ced8;border-radius:4px;background:#fff;color:#1f3a5f;text-decoration:none}
+        .pagination .active span{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
+        .pagination .disabled span{color:#9aa5b1;background:#f4f6f8}
     </style>
 </head>
 <body>
