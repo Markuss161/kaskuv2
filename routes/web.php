@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\StokTokoController;
+use App\Http\Controllers\PenjualanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -53,8 +54,16 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
             ->only(['index', 'create', 'store', 'show']);
     });
 
+
     // Admin dan kasir
     Route::middleware('role:admin,kasir')->group(function () {
-        Route::get('/penjualan', fn () => view('penjualan.index'))->name('penjualan');
-    });
+    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan');
+    Route::get('/penjualan/cari-produk', [PenjualanController::class, 'cari'])->name('penjualan.cari');
+    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+});
+
+    // Semua peran (akses toko dibatasi di controller)
+    Route::get('/penjualan/{penjualan}/struk', [PenjualanController::class, 'struk'])->name('penjualan.struk');
+    Route::get('/riwayat-penjualan', [PenjualanController::class, 'riwayat'])->name('riwayat.index');
+
 });

@@ -39,6 +39,11 @@ class DashboardController extends Controller
             ->get();
 
         // TODO setelah modul penjualan jadi: penjualan hari ini, jumlah transaksi,
+        $hariIni = Penjualan::whereDate('tanggal', today())
+        ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
+
+        $data['penjualanHariIni'] = (clone $hariIni)->sum('total');
+        $data['jumlahTransaksi']  = (clone $hariIni)->count();
         // biaya bulan ini, grafik 7 hari, dan permintaan mutasi menunggu.
 
         return view('dashboard', $data);
