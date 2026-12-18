@@ -7,6 +7,7 @@ use App\Models\StokToko;
 use App\Models\Toko;
 use App\Models\User;
 use App\Models\Penjualan;
+use App\Models\BiayaOperasional;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -44,6 +45,10 @@ class DashboardController extends Controller
 
         $data['penjualanHariIni'] = (clone $hariIni)->sum('total');
         $data['jumlahTransaksi']  = (clone $hariIni)->count();
+        $data['biayaBulanIni'] = BiayaOperasional::where('periode_bulan', now()->month)
+            ->where('periode_tahun', now()->year)
+            ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id))
+            ->sum('jumlah');
         // biaya bulan ini, grafik 7 hari, dan permintaan mutasi menunggu.
 
         return view('dashboard', $data);

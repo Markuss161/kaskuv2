@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\StokTokoController;
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\Admin\BiayaOperasionalController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -52,6 +53,9 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::resource('pembelian', PembelianController::class)
             ->only(['index', 'create', 'store', 'show']);
+
+        Route::resource('biaya', BiayaOperasionalController::class)
+            ->only(['index', 'store', 'edit', 'update', 'destroy']);
     });
 
 
