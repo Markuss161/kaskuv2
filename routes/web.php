@@ -61,9 +61,9 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
 
     // Admin dan kasir
     Route::middleware('role:admin,kasir')->group(function () {
-    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan');
-    Route::get('/penjualan/cari-produk', [PenjualanController::class, 'cari'])->name('penjualan.cari');
-    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+        Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan');
+        Route::get('/penjualan/cari-produk', [PenjualanController::class, 'cari'])->name('penjualan.cari');
+        Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
 });
 
     // Semua peran (akses toko dibatasi di controller)
