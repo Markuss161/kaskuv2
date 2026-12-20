@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(KategoriBiayaSeeder::class);
         $this->call(AdminSeeder::class);
+        $this->call(DompetSeeder::class);   // saldo awal demo; hapus untuk produksi
         // \App\Models\User::factory(10)->create();
 
         // \App\Models\User::factory()->create([

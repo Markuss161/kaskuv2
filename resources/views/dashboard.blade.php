@@ -28,6 +28,10 @@
             <div class="card"><div>Penjualan hari ini</div><div class="angka">Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}</div></div>
             <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
             <div class="card"><div>Biaya bulan ini</div><div class="angka">Rp {{ number_format($biayaBulanIni, 0, ',', '.') }}</div></div>
+                    <div class="card"><div>Saldo toko - tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Saldo toko - non-tunai</div><div class="angka">Rp {{ number_format($saldoTokoNontunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Dompet saya - tunai</div><div class="angka">Rp {{ number_format($saldoSayaTunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Dompet saya - non-tunai</div><div class="angka">Rp {{ number_format($saldoSayaNontunai, 0, ',', '.') }}</div></div>
         </div>
         @else
         <div class="cards">
@@ -35,6 +39,8 @@
             <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
             <div class="card"><div>Stok menipis</div><div class="angka">{{ $jumlahMenipis }}</div></div>
             <div class="card"><div>Biaya bulan ini</div><div class="angka">Rp {{ number_format($biayaBulanIni, 0, ',', '.') }}</div></div>
+                    <div class="card"><div>Saldo dompet tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Saldo dompet non-tunai</div><div class="angka">Rp {{ number_format($saldoTokoNontunai, 0, ',', '.') }}</div></div>
         </div>
         @endif
 

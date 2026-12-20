@@ -32,7 +32,7 @@
     <tr>
         <th>Tanggal</th><th>No. Transaksi</th>
         @if (auth()->user()->isSuperadmin()) <th>Toko</th> @endif
-        <th>Kasir</th><th>Total</th><th></th>
+        <th>Kasir</th><th>Metode</th><th>Total</th><th></th>
     </tr>
     </thead>
     <tbody>
@@ -42,11 +42,12 @@
             <td>{{ $p->no_transaksi }}</td>
             @if (auth()->user()->isSuperadmin()) <td>{{ $p->toko->nama_toko }}</td> @endif
             <td>{{ $p->user->nama }}</td>
+                <td>{{ $p->metode_bayar === 'nontunai' ? 'Non-tunai' : 'Tunai' }}</td>
             <td align="right">{{ number_format($p->total, 0, ',', '.') }}</td>
             <td class="aksi"><a href="{{ route('penjualan.struk', $p) }}">Struk</a></td>
         </tr>
     @empty
-        <tr><td colspan="{{ auth()->user()->isSuperadmin() ? 6 : 5 }}">Belum ada transaksi.</td></tr>
+        <tr><td colspan="{{ auth()->user()->isSuperadmin() ? 7 : 6 }}">Belum ada transaksi.</td></tr>
     @endforelse
     </tbody>
 </table>

@@ -9,7 +9,7 @@ class Penjualan extends Model
     protected $table = 'penjualan';
     protected $primaryKey = 'id_penjualan';
     protected $fillable = ['no_transaksi', 'tanggal', 'id_toko', 'id_user',
-                           'total', 'diskon', 'bayar', 'kembalian'];
+                            'total', 'diskon', 'bayar', 'kembalian', 'metode_bayar'];
     protected $casts = ['tanggal' => 'datetime'];
 
     public function toko()   { return $this->belongsTo(Toko::class, 'id_toko', 'id_toko'); }

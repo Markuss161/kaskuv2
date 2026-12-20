@@ -8,6 +8,7 @@ use App\Models\Toko;
 use App\Models\User;
 use App\Models\Penjualan;
 use App\Models\BiayaOperasional;
+use App\Models\Dompet;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -50,6 +51,19 @@ class DashboardController extends Controller
             ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id))
             ->sum('jumlah');
         // biaya bulan ini, grafik 7 hari, dan permintaan mutasi menunggu.
+                // grafik 7 hari dan permintaan mutasi menunggu menyusul.
+
+        // Saldo dompet: toko (semua toko bila Super Admin tidak memilih toko) dan dompet pribadi Super Admin.
+        $saldo = fn ($q) => $q->selectRaw('jenis, SUM(saldo) as total')->groupBy('jenis')->pluck('total', 'jenis');
+        $toko  = $saldo(Dompet::whereNotNull('id_toko')->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id)));
+        $data['saldoTokoTunai']    = (float) ($toko[Dompet::TUNAI] ?? 0);
+        $data['saldoTokoNontunai'] = (float) ($toko[Dompet::NONTUNAI] ?? 0);
+
+        if ($me->isSuperadmin()) {
+            $saya = $saldo(Dompet::whereNull('id_toko'));
+            $data['saldoSayaTunai']    = (float) ($saya[Dompet::TUNAI] ?? 0);
+            $data['saldoSayaNontunai'] = (float) ($saya[Dompet::NONTUNAI] ?? 0);
+        }
 
         return view('dashboard', $data);
     }

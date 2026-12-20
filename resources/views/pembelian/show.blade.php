@@ -12,7 +12,8 @@
         Tanggal: {{ $pembelian->tanggal->format('d/m/Y') }}<br>
         Toko: {{ $pembelian->toko->nama_toko }}<br>
         Supplier: {{ $pembelian->supplier->nama_supplier }}<br>
-        Dicatat oleh: {{ $pembelian->user->nama }}
+        Dicatat oleh: {{ $pembelian->user->nama }}<br>
+        Dibayar dari: {{ $pembelian->dompet ? 'Dompet ' . $pembelian->dompet->label : '-' }}
     </p>
 
     <table border="1" cellpadding="6">

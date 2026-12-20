@@ -40,6 +40,12 @@
         <div class="baris"><label for="diskon">Diskon (Rp)</label>
             <input type="number" id="diskon" name="diskon" min="0" step="any" value="{{ old('diskon', 0) }}"></div>
         <div class="baris"><strong>Total</strong><span class="total" id="total">0</span></div>
+        <div class="baris"><strong>Metode bayar</strong>
+            <span>
+                <label><input type="radio" name="metode_bayar" value="tunai" @checked(old('metode_bayar', 'tunai') === 'tunai')> Tunai</label>
+                &nbsp;
+                <label><input type="radio" name="metode_bayar" value="nontunai" @checked(old('metode_bayar') === 'nontunai')> Non-tunai</label>
+            </span></div>
         <div class="baris"><label for="bayar">Uang bayar (Rp)</label>
             <input type="number" id="bayar" name="bayar" min="0" step="any" value="{{ old('bayar') }}"></div>
         <div class="baris"><strong>Kembalian</strong><span class="total" id="kembalian">0</span></div>
@@ -71,7 +77,7 @@
         { ...p, id_produk: +p.id_produk, harga_jual: +p.harga_jual, stok: +p.stok, jumlah: +p.jumlah }));
 
     let sudahCoba = false;      // true setelah kasir pernah menekan Simpan
-
+    const nontunai = () => document.querySelector('input[name=metode_bayar]:checked').value === 'nontunai';
     function subtotalKeranjang() {
         let s = 0;
         keranjang.forEach(i => s += i.harga_jual * i.jumlah);
@@ -87,7 +93,7 @@
 
         if (!keranjang.size) return 'Keranjang masih kosong.';
         if (diskon > sub)    return 'Diskon tidak boleh melebihi total belanja.';
-        if (bayar < total)   return 'Uang bayar kurang Rp ' + fmt.format(total - bayar) + ' dari total.';
+        if (!nontunai() && bayar < total) return 'Uang bayar kurang Rp ' + fmt.format(total - bayar) + ' dari total.';
         return '';
     }
 
@@ -102,8 +108,12 @@
     function hitung() {
         const sub    = subtotalKeranjang();
         const diskon = parseFloat($('diskon').value) || 0;
+        const total  = Math.max(Math.round((sub - diskon) * 100) / 100, 0);
+        // Non-tunai: dibayar pas sebesar total, kolom uang bayar dikunci.
+        $('bayar').readOnly = nontunai();
+        if (nontunai()) $('bayar').value = total;
+
         const bayar  = parseFloat($('bayar').value)  || 0;
-        const total  = Math.max(sub - diskon, 0);
         const kurang = bayar < total;
 
         $('subtotal').textContent  = fmt.format(sub);
@@ -217,6 +227,10 @@
 
     $('diskon').addEventListener('input', hitung);
     $('bayar').addEventListener('input', hitung);
+        document.querySelectorAll('input[name=metode_bayar]').forEach(r => r.addEventListener('change', () => {
+        if (!nontunai()) $('bayar').value = '';     // kembali ke tunai: kasir mengisi uang bayar lagi
+        hitung();
+    }));
 
     $('kosongkan').addEventListener('click', () => {
         if (keranjang.size && confirm('Kosongkan keranjang?')) { keranjang.clear(); render(); }

@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\StokTokoController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\Admin\BiayaOperasionalController;
+use App\Http\Controllers\Admin\DompetController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -35,7 +36,8 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
 
         Route::resource('supplier', SupplierController::class)->except(['index', 'show']);
 
-
+                // Penyesuaian saldo dompet (saldo awal / koreksi)
+        Route::post('dompet/{dompet}/penyesuaian', [DompetController::class, 'sesuaikan'])->name('dompet.sesuaikan');
     });
 
     // Super Admin (kelola) + Admin (lihat)
@@ -43,6 +45,7 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
         Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
         Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
         Route::get('stok', [StokTokoController::class, 'index'])->name('stok.index');
+                Route::get('dompet', [DompetController::class, 'index'])->name('dompet.index');
         Route::patch('stok/{produk}/minimum', [StokTokoController::class, 'updateMinimum'])->name('stok.minimum');
 
         // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.

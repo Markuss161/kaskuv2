@@ -15,7 +15,7 @@ class BiayaOperasional extends Model
     protected $primaryKey = 'id_biaya';
 
     protected $fillable = ['id_toko', 'id_kategori_biaya', 'periode_bulan', 'periode_tahun', 'jumlah',
-                           'tanggal_bayar', 'tanggal_mulai', 'tanggal_selesai', 'keterangan', 'id_user'];
+                            'tanggal_bayar', 'tanggal_mulai', 'tanggal_selesai', 'keterangan', 'id_user', 'id_dompet'];
 
     protected $casts = [
         'tanggal_bayar'   => 'date',
@@ -25,5 +25,6 @@ class BiayaOperasional extends Model
 
     public function toko()     { return $this->belongsTo(Toko::class, 'id_toko', 'id_toko'); }
     public function kategori() { return $this->belongsTo(KategoriBiaya::class, 'id_kategori_biaya', 'id_kategori_biaya'); }
+    public function dompet()   { return $this->belongsTo(Dompet::class, 'id_dompet', 'id_dompet'); }
     public function user()     { return $this->belongsTo(User::class, 'id_user', 'id_user'); }
 }

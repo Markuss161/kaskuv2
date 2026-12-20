@@ -7,6 +7,8 @@ use App\Models\DetailPenjualan;
 use App\Models\Penjualan;
 use App\Models\Produk;
 use App\Models\Toko;
+use App\Models\Dompet;
+use App\Services\DompetService;
 use App\Services\StokService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +47,7 @@ class PenjualanController extends Controller
     }
 
     /** Simpan transaksi. */
-    public function store(Request $request, StokService $stok)
+    public function store(Request $request, StokService $stok, DompetService $dompet)
     {
         $me = $request->user();
 
@@ -55,13 +57,17 @@ class PenjualanController extends Controller
                                       Rule::exists('produk', 'id_produk')->where('status', 'aktif')],
             'items.*.jumlah'      => ['required', 'integer', 'min:1', 'max:100000'],
             'diskon'              => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-            'bayar'               => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'metode_bayar'        => ['required', Rule::in(Dompet::JENIS)],
+            // Uang bayar hanya diisi untuk tunai; non-tunai selalu dibayar pas sebesar total.
+            'bayar'               => ['required_if:metode_bayar,tunai', 'nullable', 'numeric', 'min:0', 'max:9999999999'],
         ], [
             'items.required'            => 'Keranjang masih kosong.',
             'items.min'                 => 'Keranjang masih kosong.',
             'items.*.id_produk.exists'  => 'Ada produk yang tidak ditemukan atau sudah nonaktif.',
             'items.*.jumlah.min'        => 'Jumlah minimal 1.',
-            'bayar.required'            => 'Uang bayar wajib diisi.',
+            'bayar.required_if'         => 'Uang bayar wajib diisi.',
+            'metode_bayar.required'     => 'Pilih metode pembayaran.',
+            'metode_bayar.in'           => 'Metode pembayaran tidak valid.',
         ]);
 
         // Gabungkan baris produk yang sama, urutkan by id_produk
@@ -77,7 +83,8 @@ class PenjualanController extends Controller
 
         $kotor  = round($items->sum(fn ($it) => $produk[$it['id_produk']]->harga_jual * $it['jumlah']), 2);
         $diskon = round((float) ($data['diskon'] ?? 0), 2);
-        $bayar  = round((float) $data['bayar'], 2);
+        $metode = $data['metode_bayar'];
+        $bayar  = round((float) ($data['bayar'] ?? 0), 2);
 
         if ($diskon > $kotor) {
             throw ValidationException::withMessages(['diskon' => 'Diskon tidak boleh melebihi total belanja.']);
@@ -85,12 +92,15 @@ class PenjualanController extends Controller
 
         $total = round($kotor - $diskon, 2);
 
+        if ($metode === Dompet::NONTUNAI) {
+            $bayar = $total;                       // non-tunai: dibayar pas, tanpa kembalian
+        }
+
         if ($bayar < $total) {
             throw ValidationException::withMessages(['bayar' => 'Uang bayar kurang dari total.']);
         }
-
         try {
-            $penjualan = DB::transaction(function () use ($me, $items, $produk, $total, $diskon, $bayar, $stok) {
+            $penjualan = DB::transaction(function () use ($me, $items, $produk, $total, $diskon, $bayar, $metode, $stok, $dompet) {
                 // Kunci baris toko: penomoran urut per toko aman dari transaksi bersamaan.
                 $toko    = Toko::whereKey($me->id_toko)->lockForUpdate()->firstOrFail();
                 $sekarang = now();
@@ -108,6 +118,7 @@ class PenjualanController extends Controller
                     'diskon'       => $diskon,
                     'bayar'        => $bayar,
                     'kembalian'    => round($bayar - $total, 2),
+                    'metode_bayar' => $metode,
                 ]);
 
                 foreach ($items as $it) {
@@ -126,7 +137,11 @@ class PenjualanController extends Controller
                     $stok->kurangi($toko->id_toko, $p->id_produk, $it['jumlah'],
                         'penjualan', $penjualan->id_penjualan, $me->id_user);
                 }
-
+                                // Uang masuk ke dompet toko sesuai metode bayar: sebesar total (kembalian tidak dihitung).
+                if ($total > 0) {
+                    $dompet->tambah($dompet->dompetToko($toko->id_toko, $metode)->id_dompet, $total,
+                        'penjualan', $penjualan->id_penjualan, $me->id_user);
+                }
                 return $penjualan;
             });
         } catch (StokTidakCukupException $e) {
@@ -135,7 +150,9 @@ class PenjualanController extends Controller
         }
 
         return redirect()->route('penjualan.struk', $penjualan)
-            ->with('sukses', 'Transaksi tersimpan. Kembalian: Rp ' . number_format($penjualan->kembalian, 0, ',', '.'));
+                        ->with('sukses', $penjualan->metode_bayar === Dompet::NONTUNAI
+                ? 'Transaksi tersimpan. Pembayaran non-tunai.'
+                : 'Transaksi tersimpan. Kembalian: Rp ' . number_format($penjualan->kembalian, 0, ',', '.'));
     }
 
     /** Struk (juga dipakai sebagai detail transaksi). */

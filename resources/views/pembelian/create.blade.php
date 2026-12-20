@@ -32,6 +32,16 @@
                @endforeach
            </select></p>
 
+        <p>Bayar dari dompet<br>
+           <select name="id_dompet">
+               <option value="">-- pilih --</option>
+               @foreach ($dompet as $d)
+                   <option value="{{ $d->id_dompet }}" @selected(old('id_dompet') == $d->id_dompet)>
+                       {{ $d->label }} (saldo Rp {{ number_format($d->saldo, 0, ',', '.') }})
+                   </option>
+               @endforeach
+           </select></p>
+
         <p>Tanggal<br>
            <input type="date" name="tanggal" max="{{ now()->toDateString() }}"
                   value="{{ old('tanggal', now()->toDateString()) }}"></p>

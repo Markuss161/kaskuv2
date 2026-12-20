@@ -39,6 +39,7 @@
             <tr><td>No</td><td class="r">{{ $penjualan->no_transaksi }}</td></tr>
             <tr><td>Tanggal</td><td class="r">{{ $penjualan->tanggal->format('d/m/Y H:i') }}</td></tr>
             <tr><td>Kasir</td><td class="r">{{ $penjualan->user->nama }}</td></tr>
+            <tr><td>Metode</td><td class="r">{{ $penjualan->metode_bayar === 'nontunai' ? 'Non-tunai' : 'Tunai' }}</td></tr>
         </table>
         <hr>
         <table>

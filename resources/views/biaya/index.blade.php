@@ -6,6 +6,7 @@
 @include('biaya._form', [
     'biaya'    => $baru,
     'kategori' => $kategori,
+        'dompet'   => $dompet,
     'action'   => route('biaya.store'),
     'method'   => 'POST',
 ])
@@ -40,7 +41,7 @@
 
 <table>
     <thead>
-    <tr><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Tgl bayar</th><th>Keterangan</th><th>Dicatat oleh</th><th></th></tr>
+    <tr><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Dompet</th><th>Tgl bayar</th><th>Tgl bayar</th><th>Keterangan</th><th>Dicatat oleh</th><th></th></tr>
     </thead>
     <tbody>
     @forelse ($biaya as $b)
@@ -48,6 +49,7 @@
             <td>{{ \App\Models\BiayaOperasional::BULAN[$b->periode_bulan] }} {{ $b->periode_tahun }}</td>
             <td>{{ $b->kategori->nama_kategori_biaya }}</td>
             <td align="right">{{ number_format($b->jumlah, 0, ',', '.') }}</td>
+                        <td>{{ $b->dompet?->label ?? '-' }}</td>
             <td>{{ $b->tanggal_bayar->format('d/m/Y') }}</td>
             <td>
                 {{ $b->keterangan ?: '-' }}
@@ -59,14 +61,14 @@
             <td class="aksi">
                 <a href="{{ route('biaya.edit', $b) }}">Ubah</a>
                 <form method="POST" action="{{ route('biaya.destroy', $b) }}"
-                      onsubmit="return confirm('Hapus biaya ini?')">
+                      onsubmit="return confirm('Hapus biaya ini? Saldo dompet akan dikembalikan.')">
                     @csrf @method('DELETE')
                     <button type="submit">Hapus</button>
                 </form>
             </td>
         </tr>
     @empty
-        <tr><td colspan="7">Belum ada biaya yang tercatat.</td></tr>
+        <tr><td colspan="8">Belum ada biaya yang tercatat.</td></tr>
     @endforelse
     </tbody>
 </table>
