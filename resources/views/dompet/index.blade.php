@@ -1,11 +1,10 @@
-<div>
+<!--<div>
 
 
-    <!-- Waste no more time arguing what a good man should be, be one. - Marcus Aurelius -->
+     Waste no more time arguing what a good man should be, be one. - Marcus Aurelius -->
 
 
-    dari biaya operasional dan seterusnya
-</div>
+
 @extends('layouts.app')
 @section('title', 'Dompet')
 @section('content')

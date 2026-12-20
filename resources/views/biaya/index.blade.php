@@ -41,7 +41,7 @@
 
 <table>
     <thead>
-    <tr><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Dompet</th><th>Tgl bayar</th><th>Tgl bayar</th><th>Keterangan</th><th>Dicatat oleh</th><th></th></tr>
+       <tr><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Dompet</th><th>Tgl bayar</th><th>Keterangan</th><th>Dicatat oleh</th><th></th></tr>
     </thead>
     <tbody>
     @forelse ($biaya as $b)

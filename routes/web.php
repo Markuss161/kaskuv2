@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\StokTokoController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\Admin\BiayaOperasionalController;
 use App\Http\Controllers\Admin\DompetController;
+use App\Http\Controllers\Admin\PegawaiController;
+use App\Http\Controllers\Admin\PenggajianController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -47,7 +49,7 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
     });
 
     // Super Admin (kelola) + Admin (lihat)
-    Route::middleware('role:superadmin, admin')->group(function () {
+    Route::middleware('role:superadmin,admin')->group(function () {
         Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
         Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
         Route::get('stok', [StokTokoController::class, 'index'])->name('stok.index');
@@ -71,6 +73,19 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
 
         Route::resource('biaya', BiayaOperasionalController::class)
             ->only(['index', 'store', 'edit', 'update', 'destroy']);
+
+            Route::resource('biaya', BiayaOperasionalController::class)
+            ->only(['index', 'store', 'edit', 'update', 'destroy']);
+
+        // Pegawai (hapus hanya bila belum pernah digaji; selain itu dinonaktifkan)
+        Route::resource('pegawai', PegawaiController::class)->except(['show']);
+        Route::patch('pegawai/{pegawai}/status', [PegawaiController::class, 'toggleStatus'])->name('pegawai.status');
+
+        // Penggajian (data gaji tidak diubah; salah = hapus lalu catat ulang)
+        Route::get('gaji', [PenggajianController::class, 'index'])->name('gaji.index');
+        Route::post('gaji', [PenggajianController::class, 'store'])->name('gaji.store');
+        Route::get('gaji/{gaji}/slip', [PenggajianController::class, 'slip'])->name('gaji.slip');
+        Route::delete('gaji/{gaji}', [PenggajianController::class, 'destroy'])->name('gaji.destroy');
     });
 
 
