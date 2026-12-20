@@ -32,6 +32,7 @@
             <div class="card"><div>Saldo toko - non-tunai</div><div class="angka">Rp {{ number_format($saldoTokoNontunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Dompet saya - tunai</div><div class="angka">Rp {{ number_format($saldoSayaTunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Dompet saya - non-tunai</div><div class="angka">Rp {{ number_format($saldoSayaNontunai, 0, ',', '.') }}</div></div>
+            <a class="card" href="{{ route('transfer.index', ['status' => 'menunggu']) }}" style="text-decoration:none;color:inherit"><div>Setoran menunggu</div><div class="angka">{{ $setoranMenunggu }}</div></a>
         </div>
         @else
         <div class="cards">

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PembelianController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\TransferDompetController;
 use App\Http\Controllers\Admin\TokoController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
@@ -38,14 +39,25 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
 
                 // Penyesuaian saldo dompet (saldo awal / koreksi)
         Route::post('dompet/{dompet}/penyesuaian', [DompetController::class, 'sesuaikan'])->name('dompet.sesuaikan');
+
+
+        // Persetujuan setoran dari toko
+        Route::post('transfer/{transfer}/setujui', [TransferDompetController::class, 'setujui'])->name('transfer.setujui');
+        Route::post('transfer/{transfer}/tolak', [TransferDompetController::class, 'tolak'])->name('transfer.tolak');
     });
 
     // Super Admin (kelola) + Admin (lihat)
-    Route::middleware('role:superadmin,admin')->group(function () {
+    Route::middleware('role:superadmin, admin')->group(function () {
         Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
         Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
         Route::get('stok', [StokTokoController::class, 'index'])->name('stok.index');
                 Route::get('dompet', [DompetController::class, 'index'])->name('dompet.index');
+
+        // Transfer dompet (route 'transfer/buat' harus di atas 'transfer/{transfer}')
+        Route::get('transfer', [TransferDompetController::class, 'index'])->name('transfer.index');
+        Route::get('transfer/buat', [TransferDompetController::class, 'create'])->name('transfer.create');
+        Route::post('transfer', [TransferDompetController::class, 'store'])->name('transfer.store');
+        Route::get('transfer/{transfer}', [TransferDompetController::class, 'show'])->name('transfer.show');
         Route::patch('stok/{produk}/minimum', [StokTokoController::class, 'updateMinimum'])->name('stok.minimum');
 
         // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.

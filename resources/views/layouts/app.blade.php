@@ -11,6 +11,7 @@
         ['stok.index',      'Stok Toko',         ['superadmin', 'admin']],
         ['pembelian.index', 'Pembelian',         ['admin']],
         ['dompet.index',    'Dompet',            ['superadmin', 'admin']],
+                ['transfer.index',  'Transfer Dompet',   ['superadmin', 'admin']],
         ['mutasi.index',    'Mutasi Stok',       ['superadmin', 'admin']],
         ['biaya.index',     'Biaya Operasional', ['admin']],
         ['pegawai.index',   'Pegawai',           ['admin']],

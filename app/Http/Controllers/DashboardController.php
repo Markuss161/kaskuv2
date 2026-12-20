@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Penjualan;
 use App\Models\BiayaOperasional;
 use App\Models\Dompet;
+use App\Models\TransferDompet;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -63,6 +64,7 @@ class DashboardController extends Controller
             $saya = $saldo(Dompet::whereNull('id_toko'));
             $data['saldoSayaTunai']    = (float) ($saya[Dompet::TUNAI] ?? 0);
             $data['saldoSayaNontunai'] = (float) ($saya[Dompet::NONTUNAI] ?? 0);
+            $data['setoranMenunggu']   = TransferDompet::where('status', TransferDompet::MENUNGGU)->count();
         }
 
         return view('dashboard', $data);
