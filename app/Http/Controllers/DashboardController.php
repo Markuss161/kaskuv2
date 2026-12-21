@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Penjualan;
 use App\Models\BiayaOperasional;
 use App\Models\Dompet;
+use App\Models\MutasiStok;
 use App\Models\TransferDompet;
 use Illuminate\Http\Request;
 
@@ -53,6 +54,7 @@ class DashboardController extends Controller
             ->sum('jumlah');
         // biaya bulan ini, grafik 7 hari, dan permintaan mutasi menunggu.
                 // grafik 7 hari dan permintaan mutasi menunggu menyusul.
+                        // TODO: grafik penjualan 7 hari terakhir.
 
         // Saldo dompet: toko (semua toko bila Super Admin tidak memilih toko) dan dompet pribadi Super Admin.
         $saldo = fn ($q) => $q->selectRaw('jenis, SUM(saldo) as total')->groupBy('jenis')->pluck('total', 'jenis');
@@ -65,6 +67,7 @@ class DashboardController extends Controller
             $data['saldoSayaTunai']    = (float) ($saya[Dompet::TUNAI] ?? 0);
             $data['saldoSayaNontunai'] = (float) ($saya[Dompet::NONTUNAI] ?? 0);
             $data['setoranMenunggu']   = TransferDompet::where('status', TransferDompet::MENUNGGU)->count();
+            $data['mutasiMenunggu']    = MutasiStok::where('status', MutasiStok::MENUNGGU)->count();
         }
 
         return view('dashboard', $data);

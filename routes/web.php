@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\BiayaOperasionalController;
 use App\Http\Controllers\Admin\DompetController;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PenggajianController;
+use App\Http\Controllers\Admin\MutasiStokController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -46,6 +47,10 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
         // Persetujuan setoran dari toko
         Route::post('transfer/{transfer}/setujui', [TransferDompetController::class, 'setujui'])->name('transfer.setujui');
         Route::post('transfer/{transfer}/tolak', [TransferDompetController::class, 'tolak'])->name('transfer.tolak');
+
+                // Persetujuan permintaan mutasi stok dari Admin
+        Route::post('mutasi/{mutasi}/setujui', [MutasiStokController::class, 'setujui'])->name('mutasi.setujui');
+        Route::post('mutasi/{mutasi}/tolak', [MutasiStokController::class, 'tolak'])->name('mutasi.tolak');
     });
 
     // Super Admin (kelola) + Admin (lihat)
@@ -61,6 +66,11 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
         Route::post('transfer', [TransferDompetController::class, 'store'])->name('transfer.store');
         Route::get('transfer/{transfer}', [TransferDompetController::class, 'show'])->name('transfer.show');
         Route::patch('stok/{produk}/minimum', [StokTokoController::class, 'updateMinimum'])->name('stok.minimum');
+                // Mutasi stok (route 'mutasi/buat' harus di atas 'mutasi/{mutasi}')
+        Route::get('mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
+        Route::get('mutasi/buat', [MutasiStokController::class, 'create'])->name('mutasi.create');
+        Route::post('mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+        Route::get('mutasi/{mutasi}', [MutasiStokController::class, 'show'])->name('mutasi.show');
 
         // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.
         Route::resource('user', UserController::class)->except(['show', 'destroy']);
@@ -72,9 +82,6 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
             ->only(['index', 'create', 'store', 'show']);
 
         Route::resource('biaya', BiayaOperasionalController::class)
-            ->only(['index', 'store', 'edit', 'update', 'destroy']);
-
-            Route::resource('biaya', BiayaOperasionalController::class)
             ->only(['index', 'store', 'edit', 'update', 'destroy']);
 
         // Pegawai (hapus hanya bila belum pernah digaji; selain itu dinonaktifkan)
