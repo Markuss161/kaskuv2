@@ -67,6 +67,17 @@
         .form-row input,.form-row select,.form-row textarea{width:100%;max-width:420px}
         @media(max-width:720px){.wrap{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap}}
 
+        .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+        .angka-kanan{text-align:right;white-space:nowrap}
+        tr.total td,tr.total th{font-weight:700;background:#eef2f7}
+        @media print{
+            header,nav,.no-print,.pagination{display:none !important}
+            .wrap{display:block;min-height:0}
+            main{padding:0}
+            body{background:#fff}
+            .card{box-shadow:none;border:1px solid #ccc}
+            table{font-size:12px}
+        }
         .pagination{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:0}
         .pagination a,.pagination span{display:block;padding:5px 11px;border:1px solid #c5ced8;border-radius:4px;background:#fff;color:#1f3a5f;text-decoration:none}
         .pagination .active span{background:#1f3a5f;border-color:#1f3a5f;color:#fff}

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\DompetController;
 use App\Http\Controllers\Admin\PegawaiController;
 use App\Http\Controllers\Admin\PenggajianController;
 use App\Http\Controllers\Admin\MutasiStokController;
+use App\Http\Controllers\Admin\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -71,6 +72,14 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
         Route::get('mutasi/buat', [MutasiStokController::class, 'create'])->name('mutasi.create');
         Route::post('mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
         Route::get('mutasi/{mutasi}', [MutasiStokController::class, 'show'])->name('mutasi.show');
+
+                // Laporan (hanya-baca). Admin otomatis terkunci ke tokonya di controller.
+        Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');
+        Route::get('laporan/pembelian', [LaporanController::class, 'pembelian'])->name('laporan.pembelian');
+        Route::get('laporan/biaya', [LaporanController::class, 'biaya'])->name('laporan.biaya');
+        Route::get('laporan/laba-rugi', [LaporanController::class, 'labaRugi'])->name('laporan.laba-rugi');
+        Route::get('laporan/arus-kas', [LaporanController::class, 'arusKas'])->name('laporan.arus-kas');
 
         // Super Admin: admin & kasir semua toko. Admin: kasir tokonya saja.
         Route::resource('user', UserController::class)->except(['show', 'destroy']);
