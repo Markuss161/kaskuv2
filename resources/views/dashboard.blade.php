@@ -54,7 +54,7 @@
                 <div style="flex:1;text-align:center;font-size:12px">
                     <div style="height:180px;display:flex;flex-direction:column;justify-content:flex-end">
                         <div>Rp {{ number_format($g['total'], 0, ',', '.') }}</div>
-                        <div style="height:{{ round($g['total'] / $maks * 150) }}px;background:#2563eb;border-radius:4px 4px 0 0"></div>
+                        <div style="height:{{ round($g['total'] / $maks * 150) }}px;background:#49678D;border-radius:6px 6px 0 0"></div>
                     </div>
                     <div style="border-top:1px solid #ccc;padding-top:4px">{{ $g['label'] }}</div>
                 </div>

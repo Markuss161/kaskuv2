@@ -1,63 +1,82 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><title>Catat Pembelian</title></head>
-<body>
+@extends('layouts.app')
+@section('title', 'Catat Pembelian')
+@section('content')
+<div class="bar">
     <h1>Catat Pembelian Barang</h1>
-    <p><a href="{{ route('pembelian.index') }}">&laquo; Riwayat</a></p>
+    <a class="btn abu" href="{{ route('pembelian.index') }}">&laquo; Riwayat Pembelian</a>
+</div>
 
-    @if ($errors->any())
-        <ul style="color:red">
-            @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
+@if ($errors->any())
+    <div class="alert err">
+        <ul style="margin:0;padding-left:18px">
+            @foreach ($errors->all() as $e)
+                <li>{{ $e }}</li>
+            @endforeach
         </ul>
-    @endif
+    </div>
+@endif
 
-    @if ($supplier->isEmpty())
-        <p style="color:red">Belum ada supplier. <a href="{{ route('supplier.create') }}">Tambah supplier dulu.</a></p>
-    @endif
+@if ($supplier->isEmpty())
+    <div class="alert err">
+        Belum ada supplier.
+        <a href="{{ route('supplier.create') }}">Tambah supplier dulu.</a>
+    </div>
+@endif
 
-    @php $rows = old('items', [['id_produk' => '', 'jumlah' => 1, 'harga_beli' => '']]); @endphp
+@php $rows = old('items', [['id_produk' => '', 'jumlah' => 1, 'harga_beli' => '']]); @endphp
 
-    <form method="POST" action="{{ route('pembelian.store') }}">
-        @csrf
+<form method="POST" action="{{ route('pembelian.store') }}" class="card">
+    @csrf
 
-        <p>Toko tujuan<br>
-   <strong>{{ $tokoSaya->nama_toko }}</strong>
-   <small>(stok masuk ke toko akun Anda)</small></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <div class="form-row">
+            <label>Toko tujuan</label>
+            <input value="{{ $tokoSaya->nama_toko }}" readonly>
+            <small>Stok masuk ke toko akun Anda</small>
+        </div>
+        <div class="form-row">
+            <label for="id_supplier">Supplier</label>
+            <select id="id_supplier" name="id_supplier">
+                <option value="">-- pilih supplier --</option>
+                @foreach ($supplier as $s)
+                    <option value="{{ $s->id_supplier }}" @selected(old('id_supplier') == $s->id_supplier)>
+                        {{ $s->nama_supplier }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="id_dompet">Bayar dari dompet</label>
+            <select id="id_dompet" name="id_dompet">
+                <option value="">-- pilih dompet --</option>
+                @foreach ($dompet as $d)
+                    <option value="{{ $d->id_dompet }}" @selected(old('id_dompet') == $d->id_dompet)>
+                        {{ $d->label }} (saldo Rp {{ number_format($d->saldo, 0, ',', '.') }})
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="tanggal">Tanggal</label>
+            <input type="date" id="tanggal" name="tanggal" max="{{ now()->toDateString() }}"
+                   value="{{ old('tanggal', now()->toDateString()) }}">
+        </div>
+        <div class="form-row">
+            <label for="no_faktur">No. faktur</label>
+            <input id="no_faktur" name="no_faktur" value="{{ old('no_faktur') }}">
+        </div>
+    </div>
 
-        <p>Supplier<br>
-           <select name="id_supplier">
-               <option value="">-- pilih --</option>
-               @foreach ($supplier as $s)
-                   <option value="{{ $s->id_supplier }}" @selected(old('id_supplier') == $s->id_supplier)>{{ $s->nama_supplier }}</option>
-               @endforeach
-           </select></p>
-
-        <p>Bayar dari dompet<br>
-           <select name="id_dompet">
-               <option value="">-- pilih --</option>
-               @foreach ($dompet as $d)
-                   <option value="{{ $d->id_dompet }}" @selected(old('id_dompet') == $d->id_dompet)>
-                       {{ $d->label }} (saldo Rp {{ number_format($d->saldo, 0, ',', '.') }})
-                   </option>
-               @endforeach
-           </select></p>
-
-        <p>Tanggal<br>
-           <input type="date" name="tanggal" max="{{ now()->toDateString() }}"
-                  value="{{ old('tanggal', now()->toDateString()) }}"></p>
-
-        <p>No. faktur<br>
-           <input name="no_faktur" value="{{ old('no_faktur') }}"></p>
-
-        <table border="1" cellpadding="6">
+    <div class="table-wrap" style="margin-top:8px">
+        <table>
             <thead>
-                <tr><th>Produk</th><th>Jumlah</th><th>Harga beli</th><th>Subtotal</th><th></th></tr>
+                <tr><th>Produk</th><th>Jumlah</th><th>Harga beli</th><th class="angka-kanan">Subtotal</th><th></th></tr>
             </thead>
             <tbody id="items">
             @foreach ($rows as $i => $r)
                 <tr class="item">
                     <td>
-                        <select name="items[{{ $i }}][id_produk]" class="f-produk">
+                        <select name="items[{{ $i }}][id_produk]" class="f-produk" style="min-width:220px">
                             <option value="">-- pilih produk --</option>
                             @foreach ($produk as $p)
                                 <option value="{{ $p->id_produk }}" data-harga="{{ $p->harga_beli }}"
@@ -67,26 +86,29 @@
                             @endforeach
                         </select>
                     </td>
-                    <td><input type="number" min="1" step="1" class="f-jumlah"
-                               name="items[{{ $i }}][jumlah]" value="{{ $r['jumlah'] ?? 1 }}"></td>
-                    <td><input type="number" min="0" step="0.01" class="f-harga"
-                               name="items[{{ $i }}][harga_beli]" value="{{ $r['harga_beli'] ?? '' }}"></td>
-                    <td class="f-sub" align="right">0</td>
-                    <td><button type="button" class="btn-hapus">Hapus</button></td>
+                    <td><input type="number" min="1" step="1" class="f-jumlah" name="items[{{ $i }}][jumlah]"
+                               value="{{ $r['jumlah'] ?? 1 }}" style="width:90px"></td>
+                    <td><input type="number" min="0" step="0.01" class="f-harga" name="items[{{ $i }}][harga_beli]"
+                               value="{{ $r['harga_beli'] ?? '' }}" style="width:130px"></td>
+                    <td class="f-sub angka-kanan">Rp 0</td>
+                    <td><button type="button" class="btn abu btn-hapus">Hapus</button></td>
                 </tr>
             @endforeach
             </tbody>
         </table>
+    </div>
 
-        <p><button type="button" id="btn-tambah">+ Tambah baris</button></p>
-        <p>Total: <strong id="total">0</strong></p>
+    <div class="bar" style="margin-top:14px">
+        <button type="button" id="btn-tambah" class="btn">+ Tambah baris</button>
+        <div style="font-size:16px">Total <strong class="angka" id="total" style="display:inline;margin-left:8px">Rp 0</strong></div>
+    </div>
 
-        <button type="submit">Simpan Pembelian</button>
-    </form>
+    <button type="submit" class="btn" style="margin-top:4px">Simpan Pembelian</button>
+</form>
 
-    <script>
+<script>
         const tbody = document.getElementById('items');
-        const fmt = n => Math.round(n).toLocaleString('id-ID');
+        const fmt = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 
         function hitung() {
             let total = 0;
@@ -138,5 +160,4 @@
 
         hitung();
     </script>
-</body>
-</html>
+@endsection

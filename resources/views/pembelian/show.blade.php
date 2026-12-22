@@ -1,35 +1,40 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><title>Pembelian {{ $pembelian->no_faktur }}</title></head>
-<body>
+@extends('layouts.app')
+@section('title', 'Pembelian ' . $pembelian->no_faktur)
+@section('content')
+<div class="bar">
     <h1>Pembelian {{ $pembelian->no_faktur }}</h1>
-    <p><a href="{{ route('pembelian.index') }}">&laquo; Riwayat</a></p>
+    <a class="btn abu" href="{{ route('pembelian.index') }}">&laquo; Riwayat Pembelian</a>
+</div>
 
-    @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
-    @if (session('peringatan')) <p style="color:#b45f06">{{ session('peringatan') }}</p> @endif
+<div class="card" style="margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+        <div><small>Tanggal</small><br><strong>{{ $pembelian->tanggal->format('d/m/Y') }}</strong></div>
+        <div><small>Toko</small><br><strong>{{ $pembelian->toko->nama_toko }}</strong></div>
+        <div><small>Supplier</small><br><strong>{{ $pembelian->supplier->nama_supplier }}</strong></div>
+        <div><small>Dicatat oleh</small><br><strong>{{ $pembelian->user->nama }}</strong></div>
+        <div><small>Dibayar dari</small><br><strong>{{ $pembelian->dompet ? 'Dompet ' . $pembelian->dompet->label : '-' }}</strong></div>
+    </div>
+</div>
 
-    <p>
-        Tanggal: {{ $pembelian->tanggal->format('d/m/Y') }}<br>
-        Toko: {{ $pembelian->toko->nama_toko }}<br>
-        Supplier: {{ $pembelian->supplier->nama_supplier }}<br>
-        Dicatat oleh: {{ $pembelian->user->nama }}<br>
-        Dibayar dari: {{ $pembelian->dompet ? 'Dompet ' . $pembelian->dompet->label : '-' }}
-    </p>
-
-    <table border="1" cellpadding="6">
-        <tr><th>Produk</th><th>Jumlah</th><th>Harga beli</th><th>Subtotal</th></tr>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Produk</th><th class="angka-kanan">Jumlah</th><th class="angka-kanan">Harga beli</th><th class="angka-kanan">Subtotal</th></tr>
+        </thead>
+        <tbody>
         @foreach ($pembelian->detail as $d)
             <tr>
                 <td>{{ $d->produk->nama_produk }}</td>
-                <td align="right">{{ $d->jumlah }}</td>
-                <td align="right">{{ number_format($d->harga_beli, 0, ',', '.') }}</td>
-                <td align="right">{{ number_format($d->subtotal, 0, ',', '.') }}</td>
+                <td class="angka-kanan">{{ $d->jumlah }}</td>
+                <td class="angka-kanan">Rp {{ number_format($d->harga_beli, 0, ',', '.') }}</td>
+                <td class="angka-kanan">Rp {{ number_format($d->subtotal, 0, ',', '.') }}</td>
             </tr>
         @endforeach
-        <tr>
-            <th colspan="3" align="right">Total</th>
-            <th align="right">{{ number_format($pembelian->total, 0, ',', '.') }}</th>
-        </tr>
+            <tr class="total">
+                <th colspan="3" class="angka-kanan">Total</th>
+                <th class="angka-kanan">Rp {{ number_format($pembelian->total, 0, ',', '.') }}</th>
+            </tr>
+        </tbody>
     </table>
-</body>
-</html>
+</div>
+@endsection

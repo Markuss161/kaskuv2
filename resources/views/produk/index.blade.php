@@ -1,29 +1,18 @@
 @extends('layouts.app')
 @section('title', 'Produk')
 @section('content')
-
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><title>Produk</title></head>
-<body>
+<div class="bar">
     <h1>Produk</h1>
-    <p><a href="{{ route('dashboard') }}">
-         <button class="btn">Dashboard</button>
-    </a>
-        @if (auth()->user()->isSuperadmin())
-          <a href="{{ route('kategori.index') }}">
-            <button class="btn">Kategori</button>
-          </a>
-          <a href="{{ route('produk.create') }}">
-            <button class="btn">+ Tambah Produk</button>
-          </a>
-        @endif
-    </p>
+    @if (auth()->user()->isSuperadmin())
+        <a href="{{ route('produk.create') }}" class="btn">+ Tambah Produk</a>
+    @endif
+</div>
 
+@if (session('sukses'))
+    <div class="alert ok">{{ session('sukses') }}</div>
+@endif
 
-    @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
-
-    <form method="GET" action="{{ route('produk.index') }}">
+<form method="GET" action="{{ route('produk.index') }}" class="filter">
         <input name="q" value="{{ request('q') }}" placeholder="Cari nama atau kode">
         <select name="kategori">
             <option value="">Semua kategori</option>
@@ -33,45 +22,51 @@
                 </option>
             @endforeach
         </select>
-        <button type="submit">Cari</button>
-    </form>
+        <button type="submit" class="btn">Cari</button>
+</form>
 
-    <table border="1" cellpadding="6" style="margin-top:12px">
-        <tr>
-            <th>Kode</th><th>Nama</th><th>Kategori</th>
-            <th>Harga Beli</th><th>Harga Jual</th><th>Satuan</th><th>Status</th><th>Aksi</th>
-        </tr>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Kode</th><th>Nama</th><th>Kategori</th>
+                <th class="angka-kanan">Harga Beli</th><th class="angka-kanan">Harga Jual</th><th>Satuan</th><th>Status</th><th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
         @forelse ($produk as $p)
             <tr>
                 <td>{{ $p->kode_produk }}</td>
                 <td>{{ $p->nama_produk }}</td>
                 <td>{{ $p->kategori->nama_kategori }}</td>
-                <td align="right">{{ number_format($p->harga_beli, 0, ',', '.') }}</td>
-                <td align="right">{{ number_format($p->harga_jual, 0, ',', '.') }}</td>
+                <td class="angka-kanan">Rp {{ number_format($p->harga_beli, 0, ',', '.') }}</td>
+                <td class="angka-kanan">Rp {{ number_format($p->harga_jual, 0, ',', '.') }}</td>
                 <td>{{ $p->satuan }}</td>
-                <td>{{ $p->status }}</td>
-                <td>
+                <td><span class="badge {{ $p->status === 'aktif' ? 'aktif' : 'nonaktif' }}">{{ ucfirst($p->status) }}</span></td>
+                <td class="aksi">
                     @if (auth()->user()->isSuperadmin())
                     <a href="{{ route('produk.edit', $p) }}">Edit</a>
-                    <form method="POST" action="{{ route('produk.status', $p) }}" style="display:inline">
-                @csrf @method('PATCH')
-                    <button type="submit">{{ $p->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                    <form method="POST" action="{{ route('produk.status', $p) }}">
+                        @csrf @method('PATCH')
+                        <button type="submit">{{ $p->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                     </form>
-                @else
-                    -
-                @endif
+                    @else
+                        -
+                    @endif
                 </td>
             </tr>
         @empty
             <tr><td colspan="8">Belum ada produk.</td></tr>
         @endforelse
+        </tbody>
     </table>
+</div>
 
-    <p>
+<div class="bar" style="margin-top:12px">
+    <small>Halaman {{ $produk->currentPage() }} dari {{ $produk->lastPage() }}</small>
+    <div class="pagination">
         @if ($produk->previousPageUrl()) <a href="{{ $produk->previousPageUrl() }}">&laquo; Sebelumnya</a> @endif
-        Halaman {{ $produk->currentPage() }} dari {{ $produk->lastPage() }}
         @if ($produk->nextPageUrl()) <a href="{{ $produk->nextPageUrl() }}">Berikutnya &raquo;</a> @endif
-    </p>
-</body>
-</html>
+    </div>
+</div>
 @endsection

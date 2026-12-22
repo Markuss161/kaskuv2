@@ -1,31 +1,37 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><title>{{ $supplier->exists ? 'Edit' : 'Tambah' }} Supplier</title></head>
-<body>
-    <h1>{{ $supplier->exists ? 'Edit' : 'Tambah' }} Supplier</h1>
-    <p><a href="{{ route('supplier.index') }}">&laquo; Kembali</a></p>
+@extends('layouts.app')
+@section('title', ($supplier->exists ? 'Edit' : 'Tambah') . ' Supplier')
+@section('content')
+<h1>{{ $supplier->exists ? 'Edit' : 'Tambah' }} Supplier</h1>
 
-    @if ($errors->any())
-        <ul style="color:red">
-            @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
+@if ($errors->any())
+    <div class="alert err">
+        <ul style="margin:0;padding-left:18px">
+            @foreach ($errors->all() as $e)
+                <li>{{ $e }}</li>
+            @endforeach
         </ul>
-    @endif
+    </div>
+@endif
 
-    <form method="POST"
-          action="{{ $supplier->exists ? route('supplier.update', $supplier) : route('supplier.store') }}">
-        @csrf
-        @if ($supplier->exists) @method('PUT') @endif
+<form method="POST" class="card"
+      action="{{ $supplier->exists ? route('supplier.update', $supplier) : route('supplier.store') }}">
+    @csrf
+    @if ($supplier->exists) @method('PUT') @endif
 
-        <p>Nama supplier<br>
-           <input name="nama_supplier" value="{{ old('nama_supplier', $supplier->nama_supplier) }}"></p>
+    <div class="form-row">
+        <label for="nama_supplier">Nama Supplier</label>
+        <input id="nama_supplier" name="nama_supplier" value="{{ old('nama_supplier', $supplier->nama_supplier) }}" required>
+    </div>
+    <div class="form-row">
+        <label for="alamat">Alamat</label>
+        <textarea id="alamat" name="alamat" rows="3">{{ old('alamat', $supplier->alamat) }}</textarea>
+    </div>
+    <div class="form-row">
+        <label for="telepon">Telepon</label>
+        <input id="telepon" name="telepon" value="{{ old('telepon', $supplier->telepon) }}">
+    </div>
 
-        <p>Alamat<br>
-           <input name="alamat" size="50" value="{{ old('alamat', $supplier->alamat) }}"></p>
-
-        <p>Telepon<br>
-           <input name="telepon" value="{{ old('telepon', $supplier->telepon) }}"></p>
-
-        <button type="submit">Simpan</button>
-    </form>
-</body>
-</html>
+    <button type="submit" class="btn">Simpan</button>
+    <a class="btn abu" href="{{ route('supplier.index') }}">Batal</a>
+</form>
+@endsection

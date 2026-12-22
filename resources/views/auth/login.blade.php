@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -17,15 +20,16 @@
             place-items: center;
             background: #1A2B3C;
             color: #1A2B3C;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         }
 
         .login-frame {
             width: min(100%, 420px);
             padding: 40px;
             border-radius: 16px;
-            background: #F4F4F4;
-            box-shadow: 0 10px 25px #49678D;
+            border-top: 5px solid #F59E0B;
+            background: #FFFFFF;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .22);
         }
 
         h1 {
@@ -52,7 +56,7 @@
             width: 100%;
             min-height: 46px;
             padding: 10px 12px;
-            border: 1px solid #cbd0d5;
+            border: 1px solid #CBD0CC;
             border-radius: 8px;
             background: #fff;
             color: #1A2B3C;
@@ -60,8 +64,8 @@
         }
 
         .field input:focus-visible {
-            border-color: #1A2B3C;
-            outline: 2px solid #1A2B3C;
+            border-color: #C9D6E6;
+            outline: 2px solid #C9D6E6;
             outline-offset: 2px;
         }
 
