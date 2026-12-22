@@ -2,6 +2,7 @@
     $u = auth()->user();
     $menu = [
         ['dashboard',       'Dashboard',         ['superadmin', 'admin', 'kasir']],
+        ['laporan.index',   'Laporan',           ['superadmin', 'admin']],
         ['penjualan',       'Penjualan',         ['admin', 'kasir']],
         ['riwayat.index',   'Riwayat Penjualan', ['superadmin', 'admin', 'kasir']],
         ['toko.index',      'Toko',              ['superadmin']],
@@ -11,12 +12,11 @@
         ['stok.index',      'Stok Toko',         ['superadmin', 'admin']],
         ['pembelian.index', 'Pembelian',         ['admin']],
         ['dompet.index',    'Dompet',            ['superadmin', 'admin']],
-                ['transfer.index',  'Transfer Dompet',   ['superadmin', 'admin']],
+        ['transfer.index',  'Transfer Dompet',   ['superadmin', 'admin']],
         ['mutasi.index',    'Mutasi Stok',       ['superadmin', 'admin']],
         ['biaya.index',     'Biaya Operasional', ['admin']],
         ['pegawai.index',   'Pegawai',           ['admin']],
         ['gaji.index',      'Penggajian',        ['admin']],
-        ['laporan.index',   'Laporan',           ['superadmin', 'admin']],
         ['user.index',      'User',              ['superadmin', 'admin']],
     ];
 @endphp
@@ -82,6 +82,32 @@
         .pagination a,.pagination span{display:block;padding:5px 11px;border:1px solid #c5ced8;border-radius:4px;background:#fff;color:#1f3a5f;text-decoration:none}
         .pagination .active span{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
         .pagination .disabled span{color:#9aa5b1;background:#f4f6f8}
+
+            /* ===== Efek pop saat diklik ===== */
+            nav a, .btn, header button, .aksi a, .aksi button, .pagination a{
+            transition:transform .12s ease-out, background-color .12s;
+            }
+            /* transform tidak berlaku pada elemen inline, jadi perlu inline-block */
+            .btn, .aksi a, .aksi button{display:inline-block}
+
+            /* membesar selama ditekan */
+            .btn:active, header button:active, .aksi a:active,
+            .aksi button:active, .pagination a:active{transform:scale(1.08)}
+            nav a:active{transform:scale(1.15);background:#dbe7f5}
+
+            /* "pop" sekali pada menu/tab yang baru dibuka */
+            nav a.on, .tabs a.btn:not(.abu){animation:pop .35s ease-out}
+            @keyframes pop{
+                50%{transform:scale(1.07)}
+            }
+
+            button:disabled:active{transform:none}
+
+            @media (prefers-reduced-motion:reduce){
+                nav a, .btn, header button, .aksi a, .aksi button, .pagination a{
+                transition:none;animation:none !important;transform:none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -109,5 +135,6 @@
         @yield('content')
     </main>
 </div>
+<script>document.addEventListener('touchstart', function () {}, {passive: true});</script>
 </body>
 </html>

@@ -24,27 +24,43 @@
             <div class="card"><div>Toko aktif</div><div class="angka">{{ $jumlahToko }}</div></div>
             <div class="card"><div>Admin aktif</div><div class="angka">{{ $jumlahAdmin }}</div></div>
             <div class="card"><div>Produk aktif</div><div class="angka">{{ $jumlahProduk }}</div></div>
-            <div class="card"><div>Stok menipis</div><div class="angka">{{ $stokMenipis->count() }}</div></div>
+            <div class="card"><div>Stok menipis</div><div class="angka">{{ $jumlahMenipis }}</div></div>
             <div class="card"><div>Penjualan hari ini</div><div class="angka">Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}</div></div>
             <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
             <div class="card"><div>Biaya bulan ini</div><div class="angka">Rp {{ number_format($biayaBulanIni, 0, ',', '.') }}</div></div>
-                    <div class="card"><div>Saldo toko - tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Saldo toko - tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Saldo toko - non-tunai</div><div class="angka">Rp {{ number_format($saldoTokoNontunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Dompet saya - tunai</div><div class="angka">Rp {{ number_format($saldoSayaTunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Dompet saya - non-tunai</div><div class="angka">Rp {{ number_format($saldoSayaNontunai, 0, ',', '.') }}</div></div>
             <a class="card" href="{{ route('transfer.index', ['status' => 'menunggu']) }}" style="text-decoration:none;color:inherit"><div>Setoran menunggu</div><div class="angka">{{ $setoranMenunggu }}</div></a>
-                        <a class="card" href="{{ route('mutasi.index', ['status' => 'menunggu']) }}" style="text-decoration:none;color:inherit"><div>Mutasi stok menunggu</div><div class="angka">{{ $mutasiMenunggu }}</div></a>
+            <a class="card" href="{{ route('mutasi.index', ['status' => 'menunggu']) }}" style="text-decoration:none;color:inherit"><div>Mutasi stok menunggu</div><div class="angka">{{ $mutasiMenunggu }}</div></a>
         </div>
-        @else
+    @else
         <div class="cards">
             <div class="card"><div>Penjualan hari ini</div><div class="angka">Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}</div></div>
             <div class="card"><div>Jumlah transaksi</div><div class="angka">{{ $jumlahTransaksi }}</div></div>
             <div class="card"><div>Stok menipis</div><div class="angka">{{ $jumlahMenipis }}</div></div>
             <div class="card"><div>Biaya bulan ini</div><div class="angka">Rp {{ number_format($biayaBulanIni, 0, ',', '.') }}</div></div>
-                    <div class="card"><div>Saldo dompet tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
+            <div class="card"><div>Saldo dompet tunai</div><div class="angka">Rp {{ number_format($saldoTokoTunai, 0, ',', '.') }}</div></div>
             <div class="card"><div>Saldo dompet non-tunai</div><div class="angka">Rp {{ number_format($saldoTokoNontunai, 0, ',', '.') }}</div></div>
         </div>
-        @endif
+    @endif
+
+    <h2>Penjualan 7 hari terakhir</h2>
+    @php($maks = max($grafik->max('total'), 1))
+    <div class="card" style="margin-bottom:16px;overflow-x:auto">
+        <div style="display:flex;gap:8px;min-width:560px">
+            @foreach ($grafik as $g)
+                <div style="flex:1;text-align:center;font-size:12px">
+                    <div style="height:180px;display:flex;flex-direction:column;justify-content:flex-end">
+                        <div>Rp {{ number_format($g['total'], 0, ',', '.') }}</div>
+                        <div style="height:{{ round($g['total'] / $maks * 150) }}px;background:#2563eb;border-radius:4px 4px 0 0"></div>
+                    </div>
+                    <div style="border-top:1px solid #ccc;padding-top:4px">{{ $g['label'] }}</div>
+                </div>
+            @endforeach
+        </div>
+    </div>
 
     <h2>Produk dengan stok di bawah minimum</h2>
     <table>

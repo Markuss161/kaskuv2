@@ -19,7 +19,7 @@
             @endforeach
         </select>
     @endif
-    <label style="display:flex;align-items:center;gap:4px">
+    <label style="display:flex;align-items:center;gap:6px">
         <input type="checkbox" name="menipis" value="1" @checked(request()->boolean('menipis'))> Hanya stok menipis
     </label>
     <button class="btn">Filter</button>

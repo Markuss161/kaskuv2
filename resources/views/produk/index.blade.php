@@ -1,14 +1,25 @@
+@extends('layouts.app')
+@section('title', 'Produk')
+@section('content')
+
 <!DOCTYPE html>
 <html lang="id">
 <head><meta charset="utf-8"><title>Produk</title></head>
 <body>
     <h1>Produk</h1>
-    <p><a href="{{ route('dashboard') }}">&laquo; Dashboard</a>
+    <p><a href="{{ route('dashboard') }}">
+         <button class="btn">Dashboard</button>
+    </a>
         @if (auth()->user()->isSuperadmin())
-        | <a href="{{ route('kategori.index') }}">Kategori</a>
-        | <a href="{{ route('produk.create') }}">+ Tambah Produk</a>
+          <a href="{{ route('kategori.index') }}">
+            <button class="btn">Kategori</button>
+          </a>
+          <a href="{{ route('produk.create') }}">
+            <button class="btn">+ Tambah Produk</button>
+          </a>
         @endif
     </p>
+
 
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
 
@@ -63,3 +74,4 @@
     </p>
 </body>
 </html>
+@endsection

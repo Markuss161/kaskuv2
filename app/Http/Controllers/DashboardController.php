@@ -36,15 +36,14 @@ class DashboardController extends Controller
         }
 
         $menipis = StokToko::where('stok_minimum', '>', 0)
-        ->whereColumn('stok', '<=', 'stok_minimum')
-        ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
+            ->whereColumn('stok', '<=', 'stok_minimum')
+            ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
 
         $data['jumlahMenipis'] = (clone $menipis)->count();
         $data['stokMenipis']   = (clone $menipis)->with(['produk', 'toko'])->orderBy('stok')->limit(10)->get();
 
-        // TODO setelah modul penjualan jadi: penjualan hari ini, jumlah transaksi,
         $hariIni = Penjualan::whereDate('tanggal', today())
-        ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
+            ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id));
 
         $data['penjualanHariIni'] = (clone $hariIni)->sum('total');
         $data['jumlahTransaksi']  = (clone $hariIni)->count();
@@ -52,9 +51,20 @@ class DashboardController extends Controller
             ->where('periode_tahun', now()->year)
             ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id))
             ->sum('jumlah');
-        // biaya bulan ini, grafik 7 hari, dan permintaan mutasi menunggu.
-                // grafik 7 hari dan permintaan mutasi menunggu menyusul.
-                        // TODO: grafik penjualan 7 hari terakhir.
+
+        // Grafik penjualan 7 hari terakhir (hari tanpa transaksi tetap tampil bernilai 0).
+        $perHari = Penjualan::selectRaw('DATE(tanggal) as hari, SUM(total) as jumlah')
+            ->whereDate('tanggal', '>=', today()->subDays(6))
+            ->whereDate('tanggal', '<=', today())
+            ->when($tokoId, fn ($q, $id) => $q->where('id_toko', $id))
+            ->groupByRaw('DATE(tanggal)')
+            ->pluck('jumlah', 'hari');
+
+        $data['grafik'] = collect(range(6, 0))->map(function ($i) use ($perHari) {
+            $tgl = today()->subDays($i);
+
+            return ['label' => $tgl->format('d/m'), 'total' => (float) ($perHari[$tgl->toDateString()] ?? 0)];
+        });
 
         // Saldo dompet: toko (semua toko bila Super Admin tidak memilih toko) dan dompet pribadi Super Admin.
         $saldo = fn ($q) => $q->selectRaw('jenis, SUM(saldo) as total')->groupBy('jenis')->pluck('total', 'jenis');
