@@ -104,7 +104,7 @@
         @endforeach
             <p class="menu-empty" data-menu-empty hidden>Menu tidak ditemukan.</p>
         </nav>
-        <div class="sidebar-footer"><span class="status-dot" aria-hidden="true"></span><span>Sistem siap digunakan</span></div>
+
     </aside>
     <main class="page-main min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         @if (session('sukses'))     <div class="alert ok">{{ session('sukses') }}</div> @endif
