@@ -935,32 +935,56 @@ button.btn:focus-visible {
 
 .aksi {
     white-space: nowrap;
+    text-align: right;
 }
 
 .aksi form {
-    display: inline;
+    display: inline-block;
+    vertical-align: middle;
 }
 
-.aksi button,
-.aksi a {
-    border: 0;
-    background: none;
+.aksi a,
+.aksi button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    height: 32px;
+    margin-left: 4px;
+    padding: 0 12px;
+    border: 1px solid #d8e1ec;
+    border-radius: 8px;
+    background: #fff;
     color: #49678d;
     cursor: pointer;
     font: inherit;
     font-size: 12px;
     font-weight: 800;
     text-decoration: none;
+    transition: background .15s, border-color .15s, color .15s;
 }
 
-.aksi a {
-    margin-right: 10px;
-}
-
-.aksi button:hover,
-.aksi a:hover {
+.aksi a:hover,
+.aksi button:hover {
+    border-color: #b7c6da;
+    background: #eef4fb;
     color: #1a2b3c;
-    text-decoration: underline;
+}
+
+.aksi button.hapus {
+    border-color: #f3cccc;
+    color: #9b2226;
+}
+
+.aksi button.hapus:hover {
+    border-color: #e9aaaa;
+    background: #fde9e9;
+    color: #9b2226;
+}
+
+/* Lebar tetap supaya "Aktifkan" dan "Nonaktifkan" sejajar antar baris */
+.aksi button.status {
+    min-width: 100px;
 }
 
 .alert {

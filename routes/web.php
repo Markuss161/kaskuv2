@@ -30,7 +30,7 @@ Route::middleware(['auth', 'scope.toko'])->group(function () {
 
     // Super Admin: data master + toko
     Route::middleware('role:superadmin')->group(function () {
-        Route::resource('toko', TokoController::class)->except(['show', 'destroy']);
+        Route::resource('toko', TokoController::class)->except(['show']);
         Route::patch('toko/{toko}/status', [TokoController::class, 'toggleStatus'])->name('toko.status');
 
         Route::resource('kategori', KategoriController::class)

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Toko;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class TokoController extends Controller
 {
@@ -47,7 +49,69 @@ class TokoController extends Controller
         return redirect()->route('toko.index')->with('sukses', 'Toko diperbarui.');
     }
 
-    // Toko tidak dihapus (banyak data terkait), hanya diaktifkan/dinonaktifkan.
+        /**
+     * Toko hanya boleh dihapus bila belum punya riwayat apa pun.
+     * Akun, dompet kosong, dan baris stok kosong milik toko ikut terhapus.
+     */
+    public function destroy(Toko $toko)
+    {
+        try {
+            $alasan = DB::transaction(function () use ($toko) {
+                Toko::whereKey($toko->getKey())->lockForUpdate()->first();
+
+                $riwayat = $this->riwayatToko($toko);
+                if ($riwayat) {
+                    return $riwayat;
+                }
+
+                $toko->stok()->delete();
+                $toko->dompet()->delete();
+                $toko->users()->delete();
+                $toko->delete();
+
+                return [];
+            });
+        } catch (QueryException $e) {
+            // 23000 = pelanggaran foreign key (masih ada data lain yang merujuk)
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+            $alasan = ['data lain yang masih terhubung'];
+        }
+
+        if ($alasan) {
+            return back()->withErrors(['hapus' => "Toko {$toko->nama_toko} tidak bisa dihapus karena sudah memiliki "
+                . implode(', ', $alasan) . '. Nonaktifkan saja.']);
+        }
+
+        return redirect()->route('toko.index')->with('sukses', "Toko {$toko->nama_toko} dihapus.");
+    }
+
+    /** Daftar jenis data yang membuat toko tidak boleh dihapus. */
+    private function riwayatToko(Toko $toko): array
+    {
+        $id = $toko->id_toko;
+        $dompet = $toko->dompet()->pluck('id_dompet');
+
+        $cek = [
+            'penjualan'         => DB::table('penjualan')->where('id_toko', $id),
+            'pembelian'         => DB::table('pembelian')->where('id_toko', $id),
+            'biaya operasional' => DB::table('biaya_operasional')->where('id_toko', $id),
+            'pegawai'           => DB::table('pegawai')->where('id_toko', $id),
+            'penggajian'        => DB::table('penggajian')->where('id_toko', $id),
+            'riwayat stok'      => DB::table('riwayat_stok')->where('id_toko', $id),
+            'sisa stok'         => DB::table('stok_toko')->where('id_toko', $id)->where('stok', '!=', 0),
+            'mutasi stok'       => DB::table('mutasi_stok')->where(fn ($q) => $q
+                                        ->where('id_toko_asal', $id)->orWhere('id_toko_tujuan', $id)),
+            'saldo dompet'      => DB::table('dompet')->where('id_toko', $id)->where('saldo', '!=', 0),
+            'transaksi dompet'  => DB::table('transaksi_dompet')->whereIn('id_dompet', $dompet),
+            'transfer dompet'   => DB::table('transfer_dompet')->where(fn ($q) => $q
+                                        ->whereIn('id_dompet_asal', $dompet)->orWhereIn('id_dompet_tujuan', $dompet)),
+        ];
+
+        return array_keys(array_filter($cek, fn ($query) => $query->exists()));
+    }
+
     public function toggleStatus(Toko $toko)
     {
         $baru = $toko->status === 'aktif' ? 'nonaktif' : 'aktif';

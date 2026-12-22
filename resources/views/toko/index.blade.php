@@ -6,6 +6,9 @@
     <a class="btn" href="{{ route('toko.create') }}">+ Tambah Toko</a>
 </div>
 
+@if ($errors->any())
+    <div class="alert err">{{ $errors->first() }}</div>
+@endif
 <form method="GET" class="filter">
     <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode / nama toko">
     <button class="btn">Cari</button>
@@ -26,7 +29,12 @@
                 <form method="POST" action="{{ route('toko.status', $t) }}"
                       onsubmit="return confirm('{{ $t->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }} toko ini?')">
                     @csrf @method('PATCH')
-                    <button>{{ $t->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                    <button class="status">{{ $t->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                </form>
+                <form method="POST" action="{{ route('toko.destroy', $t) }}"
+                    onsubmit="return confirm(@js('Hapus toko ' . $t->nama_toko . ' secara permanen? ' . $t->users_count . ' akun di toko ini juga akan dihapus.'))">
+                @csrf @method('DELETE')
+                 <button class="hapus">Hapus</button>
                 </form>
             </td>
         </tr>
