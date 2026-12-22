@@ -13,6 +13,20 @@ trait CreatesApplication
      */
     public function createApplication(): Application
     {
+        $testEnvironment = [
+            'APP_ENV' => 'testing',
+            'APP_CONFIG_CACHE' => sys_get_temp_dir().DIRECTORY_SEPARATOR.'kaskuv2-phpunit-'.getmypid().'.php',
+            'DB_CONNECTION' => 'sqlite',
+            'DB_DATABASE' => ':memory:',
+            'APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        ];
+
+        foreach ($testEnvironment as $key => $value) {
+            putenv($key.'='.$value);
+            $_ENV[$key] = $value;
+            $_SERVER[$key] = $value;
+        }
+
         $app = require __DIR__.'/../bootstrap/app.php';
 
         $app->make(Kernel::class)->bootstrap();
