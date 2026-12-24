@@ -3,8 +3,8 @@
 **AXIS 2026 | Frontend Development Competition | GALAKSI 2026**
 
 - **Kategori:** A
-- **Tim:** [Nama Tim]
-- **Perguruan Tinggi:** [Nama Perguruan Tinggi]
+- **Tim:** Ahneby
+- **Perguruan Tinggi:** UIN Suska Riau
 - **Status proyek:** Dalam pengembangan
 
 ## 1. Ringkasan Proyek
@@ -37,7 +37,7 @@ Kasku adalah aplikasi web untuk pemilik, admin toko, dan kasir minimarket. Kasir
 - **Teknologi frontend:** Blade, CSS, JavaScript, Tailwind CSS, dan Vite.
 - **Backend:** PHP 8.1+ dan Laravel 10.
 - **Sumber data:** Basis data MySQL dengan data simulasi dari seeder.
-- **Hosting:** [Nama layanan]
+- **Hosting:** InfinityFree
 
 ## 5. Alur Pengguna
 
@@ -77,10 +77,10 @@ Buka `http://127.0.0.1:8000`.
 
 ## 8. Tautan Karya
 
-- **Website yang sudah di-deploy:** [https://...]
-- **Repository source code:** [https://github.com/...]
-- **Video demo (maksimal 3 menit):** [https://...]
-- **Dokumen ringkasan PDF (3 sampai 5 halaman):** [Tautan atau nama file]
+- **Website yang sudah di-deploy:** [https://kaskuminimarketv2.page.gd/login]
+- **Repository source code:** [https://github.com/Markuss161/kaskuv2]
+- **Video demo (maksimal 3 menit):** [https://drive.google.com/drive/folders/1Q6HL-_qmlFMwLvX-kTyrGqX3bcBlI1vd?usp=sharing]
+- **Dokumen ringkasan PDF (3 sampai 5 halaman):** [https://drive.google.com/drive/folders/1YhjIrNtiCAbDqLiE7wz7aKvM6-oGgbVl?usp=drive_link]
 
 Pastikan seluruh tautan dapat diakses oleh dewan juri selama penjurian.
 
@@ -90,13 +90,14 @@ Aplikasi memerlukan login. Kredensial akun demonstrasi (Super Admin, Admin, dan 
 
 ## 10. Tim Pengembang
 
-[Nama anggota yang menyetujui publikasi]
+Aury Saddam
+Ridho Kurnia Fadri
 
 ## 11. Lisensi dan Atribusi
 
-- **Lisensi karya:** [Tentukan lisensi]
+- **Lisensi karya:** MIT
 - **Atribusi:** Laravel, Tailwind CSS, Vite, dan Axios; font Plus Jakarta Sans dari Google Fonts.
-- **Ikon dan aset:** [Sebutkan sumbernya]
+- **Ikon dan aset:** Google Fonts
 
 ---
 
